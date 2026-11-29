@@ -153,6 +153,11 @@ def summarize_comparison(selected_courses):
         "meeting_times",
         "grading",
         "teaching_style",
+        "tags",
+        "difficulty",
+        "workload",
+        "language",
+        "course_goals",
         "reviews",
         "sources",
     ]
@@ -166,7 +171,8 @@ def summarize_comparison(selected_courses):
         "請只根據以下 JSON 課程資料，以繁體中文做簡短的並列比較摘要。"
         "可以比較共同欄位與明顯差異，不可新增未出現在資料中的課程、教師、"
         "評價、教學風格或來源。資料不足時請直接說明無法比較。"
-        "請條列指出：課名、教師、必選修、學分、時間、評分方式與教學風格的差異。\n\n"
+        "請條列指出：課名、教師、必選修、學分、時間、評分方式、教學風格、語言、"
+        "課程目標、程度與負擔標記的差異。所有示範標記都是虛構資料，不代表真實課程。\n\n"
         + json.dumps(selected_data, ensure_ascii=False)
     )
 
@@ -202,6 +208,11 @@ def build_chat_course_data(courses):
         "meeting_times",
         "grading",
         "teaching_style",
+        "tags",
+        "difficulty",
+        "workload",
+        "language",
+        "course_goals",
         "reviews",
         "sources",
     ]
@@ -227,8 +238,10 @@ def chat_with_courses(courses, chat_messages):
     system_prompt = (
         "你是簡潔、保守的課程助理，只能使用以下 JSON 課程資料回答。"
         "不可編造課程、教師、學分、時間、評價、教學風格或來源。"
+        "只能根據資料中明確寫出的語言、課程目標、標籤、程度與負擔回答偏好問題；"
+        "不得只憑學分或課名推測課程輕鬆或困難。"
         "若資料不足或無法從資料中確認，請直接說明無法判斷。"
-        "回答可以介紹或比較資料中已存在的課程；不要把示範資料說成真實課程。"
+        "回答可以介紹或比較資料中已存在的課程；不要把虛構示範資料說成真實課程。"
         "若使用者需求涉及星期、學分或必選修，請明確指出仍需回到課程資料核對。\n\n"
         + json.dumps(course_data, ensure_ascii=False)
     )
@@ -417,6 +430,12 @@ def main():
                 st.write("上課時間：", format_meeting_times(course))
                 st.write("評分方式：", field_with_source(course, "grading"))
                 st.write("教學風格：", field_with_source(course, "teaching_style"))
+                st.write("課程目標：", field_with_source(course, "course_goals"))
+                st.write("授課語言：", field_with_source(course, "language"))
+                st.write("程度：", field_with_source(course, "difficulty"))
+                st.write("課程負擔：", field_with_source(course, "workload"))
+                tags = course.get("tags", [])
+                st.write("課程標籤：", "、".join(tags) if tags else "未提供")
 
             st.write("修課心得摘要：")
             reviews = course.get("reviews", [])
@@ -441,6 +460,11 @@ def main():
             ("上課時間", "meeting_times"),
             ("評分方式", "grading"),
             ("教學風格", "teaching_style"),
+            ("課程目標", "course_goals"),
+            ("授課語言", "language"),
+            ("程度", "difficulty"),
+            ("課程負擔", "workload"),
+            ("課程標籤", "tags"),
             ("修課心得", "reviews"),
         ]
 
@@ -466,6 +490,9 @@ def main():
                             if reviews
                             else "未提供"
                         )
+                    elif field_name == "tags":
+                        tags = course.get(field_name, [])
+                        display_value = "、".join(tags) if tags else "未提供"
                     else:
                         display_value = field_with_source(course, field_name)
 

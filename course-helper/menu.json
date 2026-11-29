@@ -18,6 +18,11 @@
     ],
     "grading": "示範：作業 60%、期末專題 40%",
     "teaching_style": "示範資料：以範例程式與小組練習為主",
+    "tags": ["程式", "資料整理"],
+    "difficulty": "入門（虛構示範標記）",
+    "workload": "中（虛構示範標記）",
+    "language": "中文（虛構示範標記）",
+    "course_goals": "練習使用 Python 整理資料",
     "reviews": [
       "示範評論：適合想練習整理資料的學生；這不是實際學生心得"
     ],
@@ -25,9 +30,9 @@
       {
         "name": "小組自製示範資料",
         "url": "",
-        "fields": ["course_name", "department", "credits", "teacher", "grading", "teaching_style", "reviews"],
+        "fields": ["course_name", "department", "credits", "teacher", "grading", "teaching_style", "tags", "difficulty", "workload", "language", "course_goals", "reviews"],
         "checked_at": "2026-11-24",
-        "note": "虛構示範資料，非真實課程或學生評論"
+        "note": "所有課程資訊及程度、負擔標記皆為虛構示範資料，非真實課程或學生評論"
       }
     ]
   },
@@ -50,6 +55,11 @@
     ],
     "grading": "示範：出席與練習 30%、專題 70%",
     "teaching_style": "示範資料：講解後進行畫面設計實作",
+    "tags": ["網頁設計", "實作"],
+    "difficulty": "入門（虛構示範標記）",
+    "workload": "中偏高（虛構示範標記）",
+    "language": "中文（虛構示範標記）",
+    "course_goals": "練習設計網頁介面並完成小型專題",
     "reviews": [
       "示範評論：課堂活動較多，需要持續完成練習"
     ],
@@ -57,9 +67,9 @@
       {
         "name": "小組自製示範資料",
         "url": "",
-        "fields": ["course_name", "department", "target_year", "credits", "teacher", "grading", "teaching_style", "reviews"],
+        "fields": ["course_name", "department", "target_year", "credits", "teacher", "grading", "teaching_style", "tags", "difficulty", "workload", "language", "course_goals", "reviews"],
         "checked_at": "2026-11-24",
-        "note": "虛構示範資料，非真實課程或學生評論"
+        "note": "所有課程資訊及程度、負擔標記皆為虛構示範資料，非真實課程或學生評論"
       }
     ]
   },
@@ -82,14 +92,19 @@
     ],
     "grading": "未提供",
     "teaching_style": "示範資料：透過錯誤案例練習找出問題",
+    "tags": ["程式", "除錯"],
+    "difficulty": "入門（虛構示範標記）",
+    "workload": "未提供",
+    "language": "中文（虛構示範標記）",
+    "course_goals": "練習閱讀錯誤訊息並找出程式問題",
     "reviews": [],
     "sources": [
       {
         "name": "小組自製示範資料",
         "url": "",
-        "fields": ["course_name", "department", "credits", "teacher", "teaching_style"],
+        "fields": ["course_name", "department", "credits", "teacher", "teaching_style", "tags", "difficulty", "language", "course_goals"],
         "checked_at": "2026-11-24",
-        "note": "虛構示範資料；評分方式與修課心得未提供"
+        "note": "所有課程資訊及程度標記皆為虛構示範資料；評分方式、負擔與修課心得未提供"
       }
     ]
   },
@@ -112,6 +127,11 @@
     ],
     "grading": "示範：小作業 50%、報告 50%",
     "teaching_style": "示範資料：使用圖表案例討論資訊呈現",
+    "tags": ["資料", "圖表", "報告"],
+    "difficulty": "普通（虛構示範標記）",
+    "workload": "中（虛構示範標記）",
+    "language": "中文（虛構示範標記）",
+    "course_goals": "練習選擇圖表並說明資料呈現方式",
     "reviews": [
       "示範評論：需要準備簡報並說明圖表判讀"
     ],
@@ -119,9 +139,83 @@
       {
         "name": "小組自製示範資料",
         "url": "",
-        "fields": ["course_name", "department", "target_year", "credits", "teacher", "grading", "teaching_style", "reviews"],
+        "fields": ["course_name", "department", "target_year", "credits", "teacher", "grading", "teaching_style", "tags", "difficulty", "workload", "language", "course_goals", "reviews"],
         "checked_at": "2026-11-24",
-        "note": "虛構示範資料，非真實課程或學生評論"
+        "note": "所有課程資訊及程度、負擔標記皆為虛構示範資料，非真實課程或學生評論"
+      }
+    ]
+  },
+  {
+    "offering_id": "DEMO105-A",
+    "course_id": "DEMO105",
+    "course_name": "英語口說練習（示範課程）",
+    "department": "示範語言中心",
+    "target_year": "不限",
+    "section": "A",
+    "credits": 2,
+    "is_required": false,
+    "teacher": "示範教師丁",
+    "meeting_times": [
+      {
+        "day": "三",
+        "start": "13:10",
+        "end": "15:00"
+      }
+    ],
+    "grading": "虛構示範：口說練習 60%、短講 40%",
+    "teaching_style": "虛構示範：兩人對話與小組口說練習",
+    "tags": ["語言", "英語", "口說練習"],
+    "difficulty": "入門（虛構示範標記）",
+    "workload": "低（虛構示範標記）",
+    "language": "英語（虛構示範標記）",
+    "course_goals": "練習英語日常對話與簡短口頭表達",
+    "reviews": [
+      "虛構示範評論：以開口練習為主，非真實學生心得"
+    ],
+    "sources": [
+      {
+        "name": "小組自製虛構示範資料",
+        "url": "",
+        "fields": ["course_name", "department", "credits", "teacher", "meeting_times", "grading", "teaching_style", "tags", "difficulty", "workload", "language", "course_goals", "reviews"],
+        "checked_at": "2026-11-29",
+        "note": "完全虛構的示範課程，不代表學校實際開課；程度與負擔也是示範標記"
+      }
+    ]
+  },
+  {
+    "offering_id": "DEMO106-A",
+    "course_id": "DEMO106",
+    "course_name": "日語初級會話（示範課程）",
+    "department": "示範語言中心",
+    "target_year": "不限",
+    "section": "A",
+    "credits": 2,
+    "is_required": false,
+    "teacher": "示範教師戊",
+    "meeting_times": [
+      {
+        "day": "五",
+        "start": "10:10",
+        "end": "12:00"
+      }
+    ],
+    "grading": "虛構示範：課堂練習 70%、短對話 30%",
+    "teaching_style": "虛構示範：從基本句型開始進行對話練習",
+    "tags": ["語言", "日語", "初級", "會話"],
+    "difficulty": "入門（虛構示範標記）",
+    "workload": "中（虛構示範標記）",
+    "language": "日語（虛構示範標記）",
+    "course_goals": "練習日語基本問候、生活用語與簡短對話",
+    "reviews": [
+      "虛構示範評論：從基礎句型練習簡短對話，非真實學生心得"
+    ],
+    "sources": [
+      {
+        "name": "小組自製虛構示範資料",
+        "url": "",
+        "fields": ["course_name", "department", "credits", "teacher", "meeting_times", "grading", "teaching_style", "tags", "difficulty", "workload", "language", "course_goals", "reviews"],
+        "checked_at": "2026-11-29",
+        "note": "完全虛構的示範課程，不代表學校實際開課；程度與負擔也是示範標記"
       }
     ]
   }

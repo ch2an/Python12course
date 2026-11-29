@@ -62,13 +62,40 @@ class CourseHelperTests(unittest.TestCase):
                 {
                     "offering_id": "DEMO101-A",
                     "course_name": "Python 資料整理",
+                    "language": "中文（虛構示範標記）",
+                    "course_goals": "練習使用 Python 整理資料",
                     "student_name": "不應傳給 AI",
                 }
             ]
         )
         self.assertEqual(course_data[0]["offering_id"], "DEMO101-A")
         self.assertEqual(course_data[0]["course_name"], "Python 資料整理")
+        self.assertEqual(course_data[0]["language"], "中文（虛構示範標記）")
+        self.assertEqual(
+            course_data[0]["course_goals"],
+            "練習使用 Python 整理資料",
+        )
         self.assertNotIn("student_name", course_data[0])
+
+    def test_demo_menu_includes_language_courses_and_marks_them_fictional(self):
+        language_courses = [
+            course
+            for course in self.courses
+            if "語言" in course.get("tags", [])
+        ]
+        self.assertEqual(len(language_courses), 2)
+        self.assertTrue(
+            all(
+                course["course_name"].endswith("（示範課程）")
+                for course in self.courses
+            )
+        )
+        self.assertTrue(
+            all(
+                "虛構" in course["sources"][0]["note"]
+                for course in language_courses
+            )
+        )
 
 
 if __name__ == "__main__":
