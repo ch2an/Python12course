@@ -1,0 +1,128 @@
+[
+  {
+    "offering_id": "DEMO101-A",
+    "course_id": "DEMO101",
+    "course_name": "Python 資料整理（示範課程）",
+    "department": "示範資訊系",
+    "target_year": "不限",
+    "section": "A",
+    "credits": 2,
+    "is_required": false,
+    "teacher": "示範教師甲",
+    "meeting_times": [
+      {
+        "day": "一",
+        "start": "09:00",
+        "end": "10:50"
+      }
+    ],
+    "grading": "示範：作業 60%、期末專題 40%",
+    "teaching_style": "示範資料：以範例程式與小組練習為主",
+    "reviews": [
+      "示範評論：適合想練習整理資料的學生；這不是實際學生心得"
+    ],
+    "sources": [
+      {
+        "name": "小組自製示範資料",
+        "url": "",
+        "fields": ["course_name", "department", "credits", "teacher", "grading", "teaching_style", "reviews"],
+        "checked_at": "2026-11-24",
+        "note": "虛構示範資料，非真實課程或學生評論"
+      }
+    ]
+  },
+  {
+    "offering_id": "DEMO102-A",
+    "course_id": "DEMO102",
+    "course_name": "網頁介面設計（示範課程）",
+    "department": "示範資訊系",
+    "target_year": "大二以上",
+    "section": "A",
+    "credits": 3,
+    "is_required": true,
+    "teacher": "示範教師乙",
+    "meeting_times": [
+      {
+        "day": "二",
+        "start": "13:10",
+        "end": "16:00"
+      }
+    ],
+    "grading": "示範：出席與練習 30%、專題 70%",
+    "teaching_style": "示範資料：講解後進行畫面設計實作",
+    "reviews": [
+      "示範評論：課堂活動較多，需要持續完成練習"
+    ],
+    "sources": [
+      {
+        "name": "小組自製示範資料",
+        "url": "",
+        "fields": ["course_name", "department", "target_year", "credits", "teacher", "grading", "teaching_style", "reviews"],
+        "checked_at": "2026-11-24",
+        "note": "虛構示範資料，非真實課程或學生評論"
+      }
+    ]
+  },
+  {
+    "offering_id": "DEMO103-A",
+    "course_id": "DEMO103",
+    "course_name": "程式除錯入門（示範課程）",
+    "department": "示範資工系",
+    "target_year": "不限",
+    "section": "A",
+    "credits": 2,
+    "is_required": false,
+    "teacher": "示範教師甲",
+    "meeting_times": [
+      {
+        "day": "四",
+        "start": "10:10",
+        "end": "12:00"
+      }
+    ],
+    "grading": "未提供",
+    "teaching_style": "示範資料：透過錯誤案例練習找出問題",
+    "reviews": [],
+    "sources": [
+      {
+        "name": "小組自製示範資料",
+        "url": "",
+        "fields": ["course_name", "department", "credits", "teacher", "teaching_style"],
+        "checked_at": "2026-11-24",
+        "note": "虛構示範資料；評分方式與修課心得未提供"
+      }
+    ]
+  },
+  {
+    "offering_id": "DEMO104-B",
+    "course_id": "DEMO104",
+    "course_name": "資料視覺化（示範課程）",
+    "department": "示範統計系",
+    "target_year": "大三以上",
+    "section": "B",
+    "credits": 3,
+    "is_required": false,
+    "teacher": "示範教師丙",
+    "meeting_times": [
+      {
+        "day": "五",
+        "start": "14:10",
+        "end": "17:00"
+      }
+    ],
+    "grading": "示範：小作業 50%、報告 50%",
+    "teaching_style": "示範資料：使用圖表案例討論資訊呈現",
+    "reviews": [
+      "示範評論：需要準備簡報並說明圖表判讀"
+    ],
+    "sources": [
+      {
+        "name": "小組自製示範資料",
+        "url": "",
+        "fields": ["course_name", "department", "target_year", "credits", "teacher", "grading", "teaching_style", "reviews"],
+        "checked_at": "2026-11-24",
+        "note": "虛構示範資料，非真實課程或學生評論"
+      }
+    ]
+  }
+]
