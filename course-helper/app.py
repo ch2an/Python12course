@@ -1748,6 +1748,13 @@ def home_page(navigation_pages):
             label="前往課程搜尋與比較",
             icon="🔎",
         )
+        st.subheader("課程評價")
+        st.caption("在選課助手內查看 1111 OPT 的外部課程評價頁面。")
+        st.page_link(
+            navigation_pages["reviews"],
+            label="前往課程評價",
+            icon="💬",
+        )
     with entry_columns[1]:
         st.subheader("個人檔案")
         st.caption("儲存系級、已修課、學分目標與時間偏好。")
@@ -1807,6 +1814,11 @@ def main():
         "pages/課程搜尋與比較.py",
         title="課程搜尋與比較",
         icon=":material/search:",
+    )
+    navigation_pages["reviews"] = st.Page(
+        "pages/課程評價.py",
+        title="課程評價",
+        icon=":material/reviews:",
     )
     selected_page = st.navigation(
         list(navigation_pages.values()),
