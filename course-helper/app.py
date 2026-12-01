@@ -1,10 +1,12 @@
 import hashlib
-import html
 import json
 import re
-from datetime import date, timedelta
+from datetime import date, datetime, time, timedelta
 
+import holidays
 import streamlit as st
+from streamlit.errors import StreamlitSecretNotFoundError
+from streamlit_calendar import calendar as streamlit_calendar
 from calendar_export import (
     DAY_NAMES,
     default_course_color,
@@ -23,6 +25,16 @@ from course_workspace import (
 
 GENERAL_EDUCATION_DEPARTMENTS = ["核心通識課程", "通識教育中心"]
 UNDERGRADUATE_YEAR_OPTIONS = ["大一", "大二", "大三", "大四"]
+CALENDAR_TIME_FORMAT = {
+    "hour": "2-digit",
+    "minute": "2-digit",
+    "hour12": False,
+    "meridiem": False,
+}
+CALENDAR_TIME_FORMAT_OPTIONS = {
+    "slotLabelFormat": CALENDAR_TIME_FORMAT,
+    "eventTimeFormat": CALENDAR_TIME_FORMAT,
+}
 
 
 def load_menu(file_path):
@@ -494,15 +506,21 @@ def summarize_comparison(selected_courses):
         return "", "AI 摘要未產生：API 呼叫失敗：" + str(error)
 
 
-def chat_schedule(profile, question, courses, chat_history):
+def chat_schedule(
+    profile,
+    question,
+    courses,
+    chat_history,
+    curriculum_documents=None,
+):
     """依學生條件和 JSON 課程資料，與學生對話並擬定課表草案。"""
     try:
-        api_key = st.secrets["OPENAI_API_KEY"]
-    except Exception:
-        return "", "AI 課表規劃不可用：尚未設定 Streamlit secrets 中的 OPENAI_API_KEY。"
+        api_key = st.secrets["GEMINI_API_KEY"]
+    except (KeyError, StreamlitSecretNotFoundError):
+        return "", "AI 課表規劃不可用：請在 .streamlit/secrets.toml 設定 GEMINI_API_KEY。"
 
-    if not api_key:
-        return "", "AI 課表規劃不可用：OPENAI_API_KEY 是空的。"
+    if not isinstance(api_key, str) or not api_key.strip():
+        return "", "AI 課表規劃不可用：GEMINI_API_KEY 是空的。"
 
     safe_courses = []
     for course in courses:
@@ -527,50 +545,291 @@ def chat_schedule(profile, question, courses, chat_history):
             "sources": course.get("sources", []),
         })
 
-    try:
-        from openai import OpenAI
+    safe_curriculum_documents = []
+    for document in curriculum_documents or []:
+        safe_curriculum_documents.append({
+            "name": document.get("name", "未提供"),
+            "url": document.get("url", ""),
+            "text": document.get("text", ""),
+        })
 
-        client = OpenAI(api_key=api_key)
+    try:
+        from google import genai
+        from google.genai import types
+        from google.genai.errors import APIError
+        try:
+            from httpx import HTTPError as HttpTransportError
+        except ImportError:
+            from httpx2 import HTTPError as HttpTransportError
+
         prompt = (
-            "你是中央大學選課規劃助理。請只依下列學生條件與課程 JSON 回答。"
+            "你是中央大學選課規劃助理。請只依下列學生條件、官方規定 PDF 文字和課程 JSON 回答。"
             "不要新增不存在的課程、教師、班別、學分、時間、評分或來源。"
+            "PDF 文字可能無法完整保留表格欄位；若課程與學期的對應不清楚，請指出不確定，不要猜。"
+            "目前收錄的 114 學年度入學新生版本，依來源適用範圍可供 114 學年度及之後新生參考；"
+            "不得套用到 113 學年度以前入學者，也不得自行擴大到其他系組。"
             "若課程資料標示需要密碼卡或不列入初選分發，請清楚提醒使用者。"
             "meeting_times 的 start/end 是依已確認的中大節次表換算；official_time 保留官方原文。"
             "若 meeting_times 缺少 start/end，不可自行推測鐘點。"
             "若教師或時間標示未提供，請清楚指出，不要替課程安排虛構的時間或教師。"
             "請先確認學生目標，再提出課表草案。課表草案只能挑選 JSON 中的 offering_id。"
+            "只可推薦所提供課程 JSON 中實際開設的課程班別；PDF 中列出但 JSON 沒有的課程，"
+            "須標示本學期開課資料未提供，不得放入草案。"
             "請詢問資料不足的重要問題，例如系所、年級、畢業/系級必修、已修課、想修學分、"
             "不可上課時間、偏好的上課日或鐘點時段、老師、課業負荷、實習或社團活動。"
             "資料不足時不要假裝知道，明確說明需要補充。"
-            "不要宣稱已檢查衝堂或時段衝突；明確提醒使用者到選課系統確認。"
-            "回答請用繁體中文，包含：可考量因素、草案課表、未確認事項、建議下一步。"
+            "課表草案可包含上課時間重疊的班別，作為選課系統預選候選；"
+            "提醒使用者若最後同時中選衝堂課程，需自行退選其中課程。"
+            "課表草案請用表格列出課號、課名、班別、學分、官方上課時間和符合的規定依據。"
+            "回答請用繁體中文，包含：可考量因素、草案課表、未確認事項、建議下一步，"
+            "並列出實際參考的規定來源名稱與網址。"
             "不要傳送或保存姓名、學號或其他可識別個人資訊。\n\n"
             "學生條件：" + json.dumps(profile, ensure_ascii=False) + "\n\n"
+            "官方規定 PDF：" + json.dumps(
+                safe_curriculum_documents,
+                ensure_ascii=False,
+            ) + "\n\n"
             "課程 JSON：" + json.dumps(safe_courses, ensure_ascii=False) + "\n\n"
             "學生問題：" + question
         )
 
-        messages = [
-            {"role": "system", "content": "你只能根據提供的課程資料回答，不可編造。"},
-        ]
+        contents = []
         for chat in chat_history[-8:]:
-            messages.append({
-                "role": chat["role"],
-                "content": chat["content"],
-            })
-        messages.append({"role": "user", "content": prompt})
+            role = {"user": "user", "assistant": "model"}.get(chat.get("role"))
+            if role:
+                contents.append({
+                    "role": role,
+                    "parts": [{"text": chat["content"]}],
+                })
+        contents.append({"role": "user", "parts": [{"text": prompt}]})
 
-        response = client.chat.completions.create(
-            model="gpt-4o-mini",
-            messages=messages,
-            temperature=0.2,
-        )
-        answer = response.choices[0].message.content
+        with genai.Client(api_key=api_key) as client:
+            response = client.models.generate_content(
+                model="gemini-3.5-flash-lite",
+                contents=contents,
+                config=types.GenerateContentConfig(
+                    system_instruction="你只能根據提供的課程資料回答，不可編造。",
+                    temperature=0.2,
+                ),
+            )
+        answer = response.text
         if not answer:
             return "", "AI 課表規劃未產生：API 沒有回傳內容。"
         return answer, ""
-    except Exception as error:
-        return "", "AI 課表規劃未產生：API 呼叫失敗：" + str(error)
+    except (APIError, HttpTransportError):
+        return "", "AI 課表規劃未產生：Gemini API 呼叫失敗，請確認 API 金鑰與網路連線後重試。"
+
+
+def generate_schedule_draft(profile, courses, curriculum_documents=None):
+    """請 Gemini 只回傳實際開課的班別識別碼。"""
+    try:
+        api_key = st.secrets["GEMINI_API_KEY"]
+    except (KeyError, StreamlitSecretNotFoundError):
+        return [], "AI 課表規劃不可用：請在 .streamlit/secrets.toml 設定 GEMINI_API_KEY。"
+
+    if not isinstance(api_key, str) or not api_key.strip():
+        return [], "AI 課表規劃不可用：GEMINI_API_KEY 是空的。"
+
+    safe_courses = []
+    for course in courses:
+        safe_courses.append({
+            "offering_id": course.get("offering_id", "未提供"),
+            "course_id": course.get("course_id", "未提供"),
+            "course_name": course.get("course_name", "未提供"),
+            "department": course.get("department", "未提供"),
+            "target_year": course.get("target_year", "未提供"),
+            "section": course.get("section", "未提供"),
+            "credits": course.get("credits", "未提供"),
+            "is_required": course.get("is_required"),
+            "teacher": course.get("teacher", "未提供"),
+            "meeting_times": course.get("meeting_times", []),
+            "time": format_course_time(course),
+            "official_time": course.get("time", ""),
+            "code_card_requirement": course.get("code_card_requirement", "未提供"),
+            "not_for_preliminary": course.get("not_for_preliminary"),
+            "sources": course.get("sources", []),
+        })
+    safe_documents = [
+        {
+            "name": document.get("name", "未提供"),
+            "url": document.get("url", ""),
+            "text": document.get("text", ""),
+        }
+        for document in curriculum_documents or []
+    ]
+    prompt = (
+        "根據學生條件、中央大學官方規定和本學期開課資料，挑選適合的課程班別。"
+        "只可選擇課程 JSON 中實際存在的 offering_id，不得創造或改寫識別碼。"
+        "遵守系級與組別規定，排除已修課程，盡量符合目標學分、上課限制和興趣。"
+        "目前收錄的 114 學年度入學新生版本，依來源適用範圍可供 114 學年度及之後新生參考；"
+        "不得套用到 113 學年度以前入學者，也不得自行擴大到其他系組。"
+        "只能挑選有可辨識星期、開始與結束時間的班別。"
+        "可選擇上課時間重疊的班別作為預選候選；"
+        "提醒使用者最後若同時中選衝堂課程，需自行退選其中課程。"
+        "留意課程資料中的密碼卡及初選限制。"
+        "PDF 文字可能無法完整保留表格欄位；若規定關係不明，不要自行推測。"
+        "請只回傳 JSON 物件，格式為 {\"offering_ids\": [\"課程班別識別碼\"]}，"
+        "不要附加 Markdown、說明文字或其他欄位。\n\n"
+        "學生條件："
+        + json.dumps(profile, ensure_ascii=False)
+        + "\n\n官方規定："
+        + json.dumps(safe_documents, ensure_ascii=False)
+        + "\n\n課程 JSON："
+        + json.dumps(safe_courses, ensure_ascii=False)
+    )
+
+    try:
+        from google import genai
+        from google.genai import types
+        from google.genai.errors import APIError
+        try:
+            from httpx import HTTPError as HttpTransportError
+        except ImportError:
+            from httpx2 import HTTPError as HttpTransportError
+
+        with genai.Client(api_key=api_key) as client:
+            response = client.models.generate_content(
+                model="gemini-3.5-flash-lite",
+                contents=prompt,
+                config=types.GenerateContentConfig(
+                    response_mime_type="application/json",
+                    temperature=0.2,
+                    system_instruction=(
+                        "你是中央大學選課規劃助理，只能依據提供的資料挑選課程班別。"
+                    ),
+                ),
+            )
+        if not response.text:
+            return [], "AI 課表規劃未產生：Gemini 沒有回傳課表資料。"
+        try:
+            result = json.loads(response.text)
+        except json.JSONDecodeError:
+            return [], "AI 課表規劃未產生：Gemini 回傳格式無法讀取，請重試。"
+
+        offering_ids = result.get("offering_ids") if isinstance(result, dict) else None
+        allowed_ids = {
+            course.get("offering_id")
+            for course in courses
+            if isinstance(course.get("offering_id"), str)
+        }
+        if (
+            not isinstance(offering_ids, list)
+            or not offering_ids
+            or not all(isinstance(value, str) for value in offering_ids)
+            or len(offering_ids) != len(set(offering_ids))
+            or any(value not in allowed_ids for value in offering_ids)
+        ):
+            return [], "AI 課表規劃未產生：回傳的課程班別不符合本學期開課資料。"
+
+        selected_courses = [
+            course for course in courses
+            if course.get("offering_id") in offering_ids
+        ]
+        if len(selected_courses) != len(offering_ids):
+            return [], "AI 課表規劃未產生：部分課程班別資料無法確認。"
+
+        missing_times = [
+            course
+            for course in selected_courses
+            if not course.get("meeting_times")
+            or any(
+                not valid_time(meeting.get("start", ""))
+                or not valid_time(meeting.get("end", ""))
+                or meeting.get("day") not in DAY_NAMES
+                for meeting in course.get("meeting_times", [])
+            )
+        ]
+        if missing_times:
+            return [], "AI 課表規劃未產生：部分班別缺少可排入週課表的完整時間。"
+
+        duplicate_course_ids = {
+            course.get("course_id")
+            for course in selected_courses
+            if sum(
+                other.get("course_id") == course.get("course_id")
+                for other in selected_courses
+            ) > 1
+        }
+        if duplicate_course_ids:
+            return [], "AI 課表規劃未產生：同一課程被選入多個班別，請重試。"
+
+        maximum_credits = profile.get("maximum_credits", 0)
+        total_credits = sum(
+            course.get("credits", 0)
+            for course in selected_courses
+            if isinstance(course.get("credits"), (int, float))
+        )
+        if maximum_credits and total_credits > maximum_credits:
+            return [], "AI 課表規劃未產生：草案超過你設定的學分上限，請重試。"
+
+        return offering_ids, ""
+    except (APIError, HttpTransportError):
+        return [], "AI 課表規劃未產生：Gemini API 呼叫失敗，請確認 API 金鑰與網路連線後重試。"
+
+
+def next_guided_planning_question(profile):
+    """找出規劃課表前尚未確認的下一個條件。"""
+    completed_courses = str(profile.get("completed_courses", "")).strip()
+    if not completed_courses or completed_courses == "未提供":
+        return (
+            "completed_courses",
+            "你目前已修過哪些課？如果還沒有或不確定，請直接回答「沒有」或「不確定」。",
+        )
+
+    target_credits = profile.get("target_credits", 0)
+    if not isinstance(target_credits, int) or target_credits < 1:
+        return "target_credits", "這學期你希望修幾學分？請回答 1 到 30 的整數。"
+
+    maximum_credits = profile.get("maximum_credits", 0)
+    if (
+        not isinstance(maximum_credits, int)
+        or maximum_credits < target_credits
+    ):
+        return (
+            "maximum_credits",
+            "你最多能接受修幾學分？請回答不低於目標學分的整數。",
+        )
+
+    unavailable_times = str(profile.get("unavailable_times", "")).strip()
+    if not unavailable_times or unavailable_times == "未提供":
+        return (
+            "unavailable_times",
+            "有哪些時段你不能上課？如果沒有，請回答「沒有限制」。",
+        )
+
+    interests = str(profile.get("interests", "")).strip()
+    if not interests or interests == "未提供":
+        return (
+            "interests",
+            "你有特別感興趣或想優先修的領域嗎？沒有的話請回答「沒有偏好」。",
+        )
+    return None
+
+
+def record_guided_planning_answer(profile, field, answer):
+    """驗證並記錄學生對目前單一問題的回答。"""
+    answer = str(answer).strip()
+    if not answer:
+        return "請先回答目前這個問題。"
+
+    if field in ["target_credits", "maximum_credits"]:
+        if field == "maximum_credits" and any(
+            word in answer for word in ["一樣", "相同", "跟目標一樣"]
+        ):
+            value = profile.get("target_credits", 0)
+        else:
+            match = re.search(r"\d+", answer)
+            if not match:
+                return "請用 1 到 30 的整數回答學分數。"
+            value = int(match.group())
+        if not 1 <= value <= 30:
+            return "學分數需介於 1 到 30，請再回答一次。"
+        if field == "maximum_credits" and value < profile.get("target_credits", 0):
+            return "可接受的學分上限不能低於目標學分，請再回答一次。"
+        profile[field] = value
+    else:
+        profile[field] = answer
+    return ""
 
 
 def format_required(value):
@@ -690,6 +949,7 @@ def make_schedule_event(course):
         events.append({
             "id": course["offering_id"] + "-" + meeting.get("day", "") + "-" + meeting.get("start", ""),
             "title": course.get("course_name", "未提供"),
+            "course_id": course.get("course_id", "未提供"),
             "offering_id": course.get("offering_id", "未提供"),
             "semester": course.get("semester", "未提供"),
             "day": meeting.get("day", ""),
@@ -705,6 +965,103 @@ def make_schedule_event(course):
             "grades": [],
         })
     return events
+
+
+def schedule_plan_rows(courses):
+    """把課程草案轉成可檢查的星期與時段表格資料。"""
+    rows = []
+    day_order = {day: index for index, day in enumerate(DAY_NAMES)}
+    for course in courses:
+        meetings = course.get("meeting_times", [])
+        if not meetings:
+            rows.append({
+                "_day_order": len(DAY_NAMES),
+                "_start": 24 * 60,
+                "星期": "未提供",
+                "時間": format_course_time(course),
+                "課號": course.get("course_id", "未提供"),
+                "課名": course.get("course_name", "未提供"),
+                "班別": course.get("section", "未提供"),
+                "學分": course.get("credits", "未提供"),
+                "教師": course.get("teacher", "未提供"),
+            })
+            continue
+        for meeting in meetings:
+            start = meeting.get("start", "")
+            end = meeting.get("end", "")
+            rows.append({
+                "_day_order": day_order.get(meeting.get("day"), len(DAY_NAMES)),
+                "_start": time_in_minutes(start) if valid_time(start) else 24 * 60,
+                "星期": "星期" + str(meeting.get("day", "未提供")),
+                "時間": start + "-" + end if start and end else "未提供",
+                "課號": course.get("course_id", "未提供"),
+                "課名": course.get("course_name", "未提供"),
+                "班別": course.get("section", "未提供"),
+                "學分": course.get("credits", "未提供"),
+                "教師": course.get("teacher", "未提供"),
+            })
+    rows.sort(key=lambda row: (row["_day_order"], row["_start"], row["課號"]))
+    for row in rows:
+        row.pop("_day_order")
+        row.pop("_start")
+    return rows
+
+
+def schedule_plan_conflicts(courses, existing_events=None, semester=""):
+    """檢查草案或既有課表中同一天的時間重疊。"""
+    intervals = []
+    draft_offering_ids = {
+        course.get("offering_id") for course in courses
+    }
+    for course in courses:
+        for meeting in course.get("meeting_times", []):
+            start = meeting.get("start", "")
+            end = meeting.get("end", "")
+            if (
+                meeting.get("day") in DAY_NAMES
+                and valid_time(start)
+                and valid_time(end)
+            ):
+                intervals.append({
+                    "day": meeting["day"],
+                    "start": time_in_minutes(start),
+                    "end": time_in_minutes(end),
+                    "label": str(course.get("course_name", "未命名課程")),
+                })
+
+    for event in existing_events or []:
+        if (
+            semester
+            and event.get("semester", "1152") != semester
+        ) or event.get("offering_id") in draft_offering_ids:
+            continue
+        start = event.get("start", "")
+        end = event.get("end", "")
+        if (
+            event.get("day") in DAY_NAMES
+            and valid_time(start)
+            and valid_time(end)
+        ):
+            intervals.append({
+                "day": event["day"],
+                "start": time_in_minutes(start),
+                "end": time_in_minutes(end),
+                "label": str(event.get("title", "既有行程")),
+            })
+
+    conflicts = []
+    for index, first in enumerate(intervals):
+        for second in intervals[index + 1:]:
+            if (
+                first["day"] == second["day"]
+                and first["start"] < second["end"]
+                and second["start"] < first["end"]
+            ):
+                labels = sorted([first["label"], second["label"]])
+                conflict = "星期" + first["day"] + "：" + "、".join(labels)
+                if conflict not in conflicts:
+                    conflicts.append(conflict)
+    return conflicts
 
 
 def valid_time(time_text):
@@ -804,6 +1161,54 @@ def apply_schedule_plan(courses, semester):
     return True, [], []
 
 
+def add_schedule_plan_to_week(courses, semester):
+    """保留現有行程，將確認的課程班別新增到週課表。"""
+    if not courses:
+        return False, ["方案沒有課程"], []
+    if "schedule_events" not in st.session_state:
+        load_schedule()
+
+    seen_course_ids = []
+    duplicate_course_ids = []
+    missing_times = []
+    new_events = []
+    for course in courses:
+        course_id = course.get("course_id", "未提供")
+        if course_id in seen_course_ids:
+            duplicate_course_ids.append(course_id)
+        seen_course_ids.append(course_id)
+
+        meetings = course.get("meeting_times", [])
+        if not meetings or any(
+            meeting.get("day") not in DAY_NAMES
+            or not valid_time(meeting.get("start", ""))
+            or not valid_time(meeting.get("end", ""))
+            for meeting in meetings
+        ):
+            missing_times.append(str(course.get("course_name", course_id)))
+            continue
+
+        for event in make_schedule_event(course):
+            event["semester"] = semester
+            new_events.append(event)
+
+    if missing_times or duplicate_course_ids:
+        return False, missing_times, duplicate_course_ids
+
+    old_events = list(st.session_state.schedule_events)
+    existing_ids = {event.get("id") for event in old_events}
+    for event in new_events:
+        if event.get("id") not in existing_ids:
+            old_events.append(event)
+            existing_ids.add(event.get("id"))
+    previous_events = st.session_state.schedule_events
+    st.session_state.schedule_events = old_events
+    if not save_schedule():
+        st.session_state.schedule_events = previous_events
+        return False, [], []
+    return True, [], []
+
+
 def get_event_grade(event):
     """依成績項目的權重計算期末加權成績。"""
     total_weight = 0
@@ -864,18 +1269,136 @@ def toggle_preferred_time_slot(day_name, start_minutes):
     else:
         preferred_time_slots.append(selected_slot)
     st.session_state["preferred_time_slots"] = preferred_time_slots
+    st.session_state.pop("preferred_time_last_action", None)
+    reset_key = "preferred_time_calendar_reset"
+    st.session_state[reset_key] = st.session_state.get(reset_key, 0) + 1
+
+
+def calendar_selection_slots(start_value, end_value):
+    """把行事曆拖曳區間轉成既有的星期與分鐘格式。"""
+    try:
+        start = datetime.fromisoformat(str(start_value).replace("Z", "+00:00"))
+        end = datetime.fromisoformat(str(end_value).replace("Z", "+00:00"))
+    except ValueError:
+        return []
+    if start.tzinfo is not None:
+        start = start.replace(tzinfo=None)
+    if end.tzinfo is not None:
+        end = end.replace(tzinfo=None)
+    if end <= start:
+        return []
+
+    slots = []
+    cursor = start.replace(minute=0, second=0, microsecond=0)
+    while cursor < end:
+        minutes = cursor.hour * 60
+        if 8 * 60 <= minutes < 23 * 60:
+            day_name = DAY_NAMES[cursor.weekday()]
+            slot = day_name + "|" + str(minutes)
+            if slot not in slots:
+                slots.append(slot)
+        cursor += timedelta(hours=1)
+    return slots
+
+
+def national_holiday_events(week_dates):
+    """整理台灣國定假日為週曆全天事件。"""
+    years = {current_date.year for current_date in week_dates}
+    holiday_calendar = holidays.country_holidays(
+        "TW",
+        years=years,
+        observed=True,
+    )
+    holiday_events = []
+    for current_date in week_dates:
+        holiday_name = holiday_calendar.get(current_date)
+        if not holiday_name:
+            continue
+        holiday_events.append({
+            "id": "holiday-" + current_date.isoformat(),
+            "title": "國定假日｜" + str(holiday_name),
+            "start": current_date.isoformat(),
+            "allDay": True,
+            "backgroundColor": "#FEE2E2",
+            "borderColor": "#EF4444",
+            "textColor": "#7F1D1D",
+        })
+    return holiday_events
+
+
+def week_calendar_events(schedule_events, workspace, courses, semester, week_dates):
+    """整理一週課程和待辦為行事曆元件可顯示的事件。"""
+    calendar_events = national_holiday_events(week_dates)
+    day_indexes = {day_name: index for index, day_name in enumerate(DAY_NAMES)}
+    for event in schedule_events:
+        if event.get("semester", "1152") != semester:
+            continue
+        day_index = day_indexes.get(event.get("day"))
+        if day_index is None:
+            continue
+        try:
+            event_start = time.fromisoformat(event["start"])
+            event_end = time.fromisoformat(event["end"])
+        except (KeyError, TypeError, ValueError):
+            continue
+        calendar_events.append({
+            "id": str(event.get("id", "")),
+            "title": str(event.get("title", "未命名課程")),
+            "start": datetime.combine(week_dates[day_index], event_start).isoformat(),
+            "end": datetime.combine(week_dates[day_index], event_end).isoformat(),
+            "backgroundColor": event_color(event),
+            "borderColor": event_color(event),
+        })
+
+    course_names = {
+        str(course.get("semester", "未提供"))
+        + "::"
+        + str(course.get("offering_id", "")): (
+            str(course.get("course_name", "未提供"))
+            + "｜"
+            + str(course.get("section", "未提供"))
+        )
+        for course in courses
+    }
+    for course_key in workspace.get("confirmed", []):
+        course_name = course_names.get(course_key)
+        if not course_name:
+            continue
+        note = workspace.get("notes", {}).get(course_key, {})
+        for todo in note.get("todos", []):
+            due_at = todo.get("due_at", "")
+            if not due_at:
+                continue
+            try:
+                due_datetime = datetime.fromisoformat(due_at)
+            except ValueError:
+                continue
+            if due_datetime.date() not in week_dates:
+                continue
+            completed = todo.get("completed", False)
+            calendar_events.append({
+                "id": "todo-" + str(todo.get("id", "")),
+                "title": ("✓ " if completed else "待辦｜")
+                + course_name
+                + "｜"
+                + str(todo.get("title", "未命名待辦")),
+                "start": due_datetime.date().isoformat(),
+                "allDay": True,
+                "backgroundColor": "#E5E7EB" if completed else "#FDE68A",
+                "borderColor": "#CBD5E1" if completed else "#F59E0B",
+            })
+    return calendar_events
 
 
 def show_week_calendar(courses, semester, curriculum_data=None):
-    """顯示可編輯的一週課表和待辦事項。"""
+    """顯示課表行事曆、偏好時段和課程待辦。"""
     st.markdown("## 我的週課表")
     st.caption(
         "每列代表一小時；中大每節課為 50 分鐘，接著下課 10 分鐘。"
         "先產生課表，再編輯時間、標題、待辦事項或成績。草案不取代選課系統。"
     )
     st.caption(
-        "點選下方星期欄可偏好整天；點選格子可偏好特定時段，"
-        "符合偏好的課程會優先排列。"
+        "課程和繳交期限會依日期顯示；偏好上課日和時段會提供給推薦排序參考。"
     )
     if st.session_state.get("schedule_plan_notice"):
         st.success(st.session_state.schedule_plan_notice)
@@ -1092,7 +1615,8 @@ def show_week_calendar(courses, semester, curriculum_data=None):
 
     st.markdown("### 學期行事曆")
     st.caption(
-        "日期預設採該學期月份的第一個星期一，請依中央大學官方校曆調整後儲存。"
+        "每學期顯示 16 週；日期預設採該學期月份的第一個星期一。"
+        "國定假日依台灣假日資料標記，請仍以中央大學官方校曆核對。"
     )
     calendar_settings = st.columns([2, 1, 1])
     with calendar_settings[0]:
@@ -1101,10 +1625,16 @@ def show_week_calendar(courses, semester, curriculum_data=None):
             key=date_widget_key,
         )
     with calendar_settings[1]:
+        week_number_key = "calendar_week_number_" + semester
+        if (
+            week_number_key in st.session_state
+            and st.session_state[week_number_key] not in range(1, 17)
+        ):
+            st.session_state[week_number_key] = 1
         week_number = st.selectbox(
-            "查看第幾週",
-            list(range(1, 21)),
-            key="calendar_week_number_" + semester,
+            "查看第幾週（共 16 週）",
+            list(range(1, 17)),
+            key=week_number_key,
         )
     with calendar_settings[2]:
         st.write("")
@@ -1142,9 +1672,14 @@ def show_week_calendar(courses, semester, curriculum_data=None):
     manually_preferred_days = []
     for day_name, column in zip(day_names, preference_columns):
         with column:
+            day_toggle_key = "preferred_day_" + day_name
+            if day_toggle_key not in st.session_state:
+                st.session_state[day_toggle_key] = (
+                    day_name in st.session_state.get("preferred_days", [])
+                )
             if st.toggle(
                 "星期" + day_name,
-                key="preferred_day_" + day_name,
+                key=day_toggle_key,
             ):
                 manually_preferred_days.append(day_name)
 
@@ -1159,62 +1694,160 @@ def show_week_calendar(courses, semester, curriculum_data=None):
     ]
     st.session_state["preferred_days"] = preferred_days
 
-    st.markdown("### 偏好時段（點選格子）")
-    st.caption("每格代表一小時；已選格子會以顏色標記，再點一次即可取消。")
-    header_cells = st.columns([0.8] + [1] * 7, gap="small")
-    header_cells[0].markdown("**時間**")
-    for index, day_name in enumerate(day_names):
-        day_label = "星期" + day_name
-        if day_name in preferred_days:
-            day_label += "（偏好）"
-        date_label = ""
-        if calendar_valid:
-            date_label = "<br>" + week_dates[index].strftime("%Y/%m/%d")
-        header_cells[index + 1].markdown(
-            "**" + day_label + "**" + date_label,
-            unsafe_allow_html=True,
+    st.markdown("### 本週行事曆")
+    if calendar_valid:
+        week_events = week_calendar_events(
+            st.session_state.schedule_events,
+            workspace,
+            courses,
+            semester,
+            week_dates,
         )
+        streamlit_calendar(
+            events=week_events,
+            options={
+                "initialView": "timeGridWeek",
+                "initialDate": week_dates[0].isoformat(),
+                "headerToolbar": False,
+                "firstDay": 1,
+                "dayHeaderFormat": {
+                    "weekday": "short",
+                    "month": "numeric",
+                    "day": "numeric",
+                },
+                "locale": "zh-tw",
+                "timeZone": "local",
+                "slotMinTime": "08:00:00",
+                "slotMaxTime": "23:00:00",
+                "slotDuration": "01:00:00",
+                **CALENDAR_TIME_FORMAT_OPTIONS,
+                "allDaySlot": True,
+                "editable": False,
+                "height": 720,
+            },
+            key="weekly_calendar_" + semester + "_" + str(week_number),
+        )
+    else:
+        st.info("設定有效的第 1 週星期一日期後，便會顯示課程和待辦行事曆。")
 
-    for minutes in hourly_time_slots():
-        slot_end = minutes + 60
-        row_columns = st.columns([0.8] + [1] * 7, gap="small")
-        row_columns[0].write(format_table_time(minutes))
-        for day_index, day_name in enumerate(day_names):
-            selected_slot = day_name + "|" + str(minutes)
-            with row_columns[day_index + 1]:
-                st.button(
-                    "✓" if selected_slot in preferred_time_slots else "+",
-                    key="preferred_slot_" + day_name + "_" + str(minutes),
-                    type="primary" if selected_slot in preferred_time_slots else "secondary",
-                    width="stretch",
-                    help=(
-                        "取消偏好時段"
-                        if selected_slot in preferred_time_slots
-                        else "選取偏好時段"
-                    ),
-                    on_click=toggle_preferred_time_slot,
-                    args=(day_name, minutes),
+    st.markdown("### 偏好上課時段")
+    st.caption(
+        "這裡只表示每週固定的星期與時間，不受學期日期或週次影響。"
+        "拖曳框選或點一下單格可加入偏好；逐格取消請使用下方格子表。"
+    )
+    preference_week_monday = date(2024, 1, 1)
+    preference_events = []
+    for selected_slot in preferred_time_slots:
+        try:
+            day_name, start_minutes = selected_slot.split("|", 1)
+            day_index = day_names.index(day_name)
+            start_minutes = int(start_minutes)
+        except (ValueError, TypeError):
+            continue
+        start_at = datetime.combine(
+            preference_week_monday + timedelta(days=day_index),
+            time(start_minutes // 60, start_minutes % 60),
+        )
+        end_at = start_at + timedelta(hours=1)
+        preference_events.append({
+            "id": "preferred-" + selected_slot,
+            "start": start_at.isoformat(),
+            "end": end_at.isoformat(),
+            "display": "background",
+            "backgroundColor": "#86EFAC",
+            "borderColor": "#22C55E",
+        })
+
+    selection_result = streamlit_calendar(
+        events=preference_events,
+        options={
+            "initialView": "timeGridWeek",
+            "initialDate": preference_week_monday.isoformat(),
+            "headerToolbar": False,
+            "firstDay": 1,
+            "dayHeaderFormat": {"weekday": "long"},
+            "locale": "zh-tw",
+            "timeZone": "local",
+            "slotMinTime": "08:00:00",
+            "slotMaxTime": "23:00:00",
+            "slotDuration": "01:00:00",
+            "snapDuration": "01:00:00",
+            **CALENDAR_TIME_FORMAT_OPTIONS,
+            "allDaySlot": False,
+            "selectable": True,
+            "selectMirror": True,
+            "height": 640,
+        },
+        callbacks=["dateClick", "select"],
+        key=(
+            "preferred_time_calendar_"
+            + str(st.session_state.get("preferred_time_calendar_reset", 0))
+        ),
+    )
+    if isinstance(selection_result, dict):
+        callback = selection_result.get("callback")
+        selected_values = []
+        if callback == "select":
+            selection = selection_result.get("select", {})
+            selected_values = calendar_selection_slots(
+                selection.get("start"),
+                selection.get("end"),
+            )
+        elif callback == "dateClick":
+            clicked_date = selection_result.get("dateClick", {}).get("date")
+            try:
+                clicked_at = datetime.fromisoformat(
+                    str(clicked_date).replace("Z", "+00:00")
+                ).replace(tzinfo=None)
+                selected_values = calendar_selection_slots(
+                    clicked_at.isoformat(),
+                    (clicked_at + timedelta(hours=1)).isoformat(),
                 )
-                for event in visible_events:
-                    if event["day"] != day_name:
-                        continue
-                    event_start = time_in_minutes(event["start"])
-                    event_end = time_in_minutes(event["end"])
-                    if event_start < slot_end and event_end > minutes:
-                        st.markdown(
-                            '<div style="background-color:'
-                            + event_color(event)
-                            + ';border-radius:5px;padding:4px 6px;margin:2px 0;'
-                            + 'font-size:0.75rem;line-height:1.2">'
-                            + "<strong>"
-                            + html.escape(str(event.get("title", "未命名課程")))
-                            + "</strong><br>"
-                            + html.escape(str(event.get("start", "")))
-                            + "-"
-                            + html.escape(str(event.get("end", "")))
-                            + "</div>",
-                            unsafe_allow_html=True,
-                        )
+            except ValueError:
+                selected_values = []
+
+        action_signature = json.dumps(
+            [callback, selection_result.get(callback)],
+            ensure_ascii=False,
+            sort_keys=True,
+        )
+        if (
+            callback in ["select", "dateClick"]
+            and selected_values
+            and action_signature
+            != st.session_state.get("preferred_time_last_action")
+        ):
+            current_slots = set(
+                st.session_state.get("preferred_time_slots", [])
+            )
+            current_slots.update(selected_values)
+            st.session_state["preferred_time_slots"] = sorted(current_slots)
+            st.session_state["preferred_time_last_action"] = action_signature
+            st.rerun()
+
+    with st.expander("逐格選取或取消偏好時段"):
+        st.caption("每格代表一小時；綠色代表已選取，再點一次即可取消。")
+        for minutes in hourly_time_slots():
+            row_columns = st.columns([0.8] + [1] * 7, gap="small")
+            row_columns[0].write(format_table_time(minutes))
+            for day_index, day_name in enumerate(day_names):
+                selected_slot = day_name + "|" + str(minutes)
+                with row_columns[day_index + 1]:
+                    st.button(
+                        "✓" if selected_slot in preferred_time_slots else "+",
+                        key="preferred_slot_" + day_name + "_" + str(minutes),
+                        type="primary"
+                        if selected_slot in preferred_time_slots
+                        else "secondary",
+                        width="stretch",
+                        help=(
+                            "取消偏好時段"
+                            if selected_slot in preferred_time_slots
+                            else "選取偏好時段"
+                        ),
+                        on_click=toggle_preferred_time_slot,
+                        args=(day_name, minutes),
+                    )
 
     st.markdown("### 匯出課表照片")
     if not calendar_valid:
@@ -1691,6 +2324,79 @@ def course_search_page():
             st.write(summary)
 
 
+def home_agenda_rows(courses, workspace, schedule_events, semester, current_time=None):
+    """整理首頁今日課程和本週尚未完成的待辦。"""
+    current_time = current_time or datetime.now()
+    today = current_time.date()
+    monday = today - timedelta(days=today.weekday())
+    sunday = monday + timedelta(days=6)
+    course_map = {
+        str(course.get("semester", "未提供"))
+        + "::"
+        + str(course.get("offering_id", "")): course
+        for course in courses
+    }
+
+    today_rows = []
+    today_day = DAY_NAMES[today.weekday()]
+    for event in schedule_events:
+        if (
+            event.get("semester", "1152") != semester
+            or event.get("day") != today_day
+        ):
+            continue
+        course_key = (
+            str(event.get("semester", "未提供"))
+            + "::"
+            + str(event.get("offering_id", ""))
+        )
+        course = course_map.get(course_key, {})
+        start = str(event.get("start", "未提供"))
+        end = str(event.get("end", ""))
+        today_rows.append({
+            "_start": time_in_minutes(start) if valid_time(start) else 24 * 60,
+            "時間": start + ("-" + end if end else ""),
+            "課程": course.get("course_name", event.get("title", "未命名行程")),
+            "班別": course.get("section", "自訂行程"),
+            "教師": course.get("teacher", event.get("teacher", "未提供")),
+        })
+    today_rows.sort(key=lambda row: row["_start"])
+    for row in today_rows:
+        row.pop("_start")
+
+    todo_rows = []
+    for course_key in workspace.get("confirmed", []):
+        course = course_map.get(course_key, {})
+        note = workspace.get("notes", {}).get(course_key, {})
+        for todo in note.get("todos", []):
+            if todo.get("completed") or not todo.get("due_at"):
+                continue
+            try:
+                due_datetime = datetime.fromisoformat(todo["due_at"])
+            except (TypeError, ValueError):
+                continue
+            if not monday <= due_datetime.date() <= sunday:
+                continue
+            course_name = str(course.get("course_name", "未命名課程"))
+            section = str(course.get("section", ""))
+            todo_rows.append({
+                "_due_at": due_datetime,
+                "期限": (
+                    "星期"
+                    + DAY_NAMES[due_datetime.weekday()]
+                    + " "
+                    + due_datetime.strftime("%Y/%m/%d %H:%M")
+                ),
+                "課程": course_name + (("｜" + section) if section else ""),
+                "待辦事項": todo.get("title", "未命名待辦"),
+                "狀態": "逾期" if due_datetime < current_time else "未完成",
+            })
+    todo_rows.sort(key=lambda row: row["_due_at"])
+    for row in todo_rows:
+        row.pop("_due_at")
+    return today_rows, todo_rows
+
+
 def home_page(navigation_pages):
     """顯示首頁摘要與主要功能入口。"""
     st.title("首頁")
@@ -1722,6 +2428,8 @@ def home_page(navigation_pages):
         key="home_semester",
     )
     semester_courses = courses_for_semester(courses, semester)
+    if "schedule_events" not in st.session_state:
+        load_schedule()
     confirmed_count = len(workspace.get("confirmed", []))
     profile_department = profile.get("department") or "尚未設定系所"
     profile_grade = profile.get("grade") or "尚未設定年級"
@@ -1730,6 +2438,36 @@ def home_page(navigation_pages):
     summary_columns[0].metric("本學期課程", len(semester_courses))
     summary_columns[1].metric("願望清單課程", confirmed_count)
     summary_columns[2].metric("目前個人檔案", profile_department + "｜" + profile_grade)
+
+    today_rows, week_todo_rows = home_agenda_rows(
+        courses,
+        workspace,
+        st.session_state.schedule_events,
+        semester,
+    )
+    agenda_columns = st.columns(2)
+    with agenda_columns[0]:
+        st.subheader("今日行程｜" + date.today().strftime("%Y/%m/%d"))
+        if today_rows:
+            st.dataframe(
+                today_rows,
+                width="stretch",
+                hide_index=True,
+                alt="今天的課程和行程時間表",
+            )
+        else:
+            st.info("今天沒有已排入週課表的課程或行程。")
+    with agenda_columns[1]:
+        st.subheader("這週截止的待辦")
+        if week_todo_rows:
+            st.dataframe(
+                week_todo_rows,
+                width="stretch",
+                hide_index=True,
+                alt="本週尚未完成的課程待辦與截止時間",
+            )
+        else:
+            st.info("這週沒有尚未完成且設有期限的待辦事項。")
 
     st.markdown("## 開始使用")
     entry_columns = st.columns(2)
@@ -1764,11 +2502,25 @@ def home_page(navigation_pages):
             icon="👤",
         )
         st.subheader("選課願望清單")
-        st.caption("管理已確定課程和每門課的筆記附件。")
+        st.caption("管理已確定課程。")
         st.page_link(
             navigation_pages["wishlist"],
             label="查看選課願望清單",
             icon="📚",
+        )
+        st.subheader("週課表與行事曆")
+        st.caption("查看每週課程與待辦期限，調整課程顏色並下載課表照片。")
+        st.page_link(
+            navigation_pages["calendar"],
+            label="開啟週課表與行事曆",
+            icon="🗓️",
+        )
+        st.subheader("課程筆記與待辦")
+        st.caption("分別管理各課程的筆記、照片、錄音和繳交期限。")
+        st.page_link(
+            navigation_pages["course_workspace"],
+            label="管理課程筆記與待辦",
+            icon="📝",
         )
 
     st.info(
@@ -1809,6 +2561,16 @@ def main():
         "pages/AI_幫忙排課.py",
         title="AI 幫忙排課",
         icon=":material/calendar_month:",
+    )
+    navigation_pages["calendar"] = st.Page(
+        "pages/週課表與行事曆.py",
+        title="週課表與行事曆",
+        icon=":material/calendar_view_week:",
+    )
+    navigation_pages["course_workspace"] = st.Page(
+        "pages/課程筆記與待辦.py",
+        title="課程筆記與待辦",
+        icon=":material/sticky_note_2:",
     )
     navigation_pages["search"] = st.Page(
         "pages/課程搜尋與比較.py",

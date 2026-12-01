@@ -2,7 +2,7 @@ import hashlib
 import json
 import os
 import uuid
-from datetime import date
+from datetime import date, datetime
 from pathlib import Path
 
 
@@ -41,6 +41,8 @@ def load_user_profile(file_path):
         return {}, "個人檔案格式錯誤：最外層應為 JSON 物件。"
     text_fields = [
         "department",
+        "department_group",
+        "admission_year",
         "grade",
         "department_requirements",
         "completed_courses",
@@ -51,6 +53,9 @@ def load_user_profile(file_path):
     for field in text_fields:
         if field in data and not isinstance(data[field], str):
             return {}, "個人檔案格式錯誤：" + field + " 應為文字。"
+    for field in ["transfer_student", "campus_bachelor"]:
+        if field in data and not isinstance(data[field], bool):
+            return {}, "個人檔案格式錯誤：" + field + " 應為布林值。"
     for field in ["preferred_days", "preferred_time_slots"]:
         values = data.get(field, [])
         if not isinstance(values, list) or not all(
@@ -126,6 +131,46 @@ def load_course_workspace(file_path):
             for attachment in attachments
         ):
             return {}, "課程工作區格式錯誤：附件清單格式不正確。"
+        todos = note.get("todos", [])
+        if not isinstance(todos, list):
+            return {}, "課程工作區格式錯誤：待辦清單應為陣列。"
+        for todo in todos:
+            if (
+                not isinstance(todo, dict)
+                or not isinstance(todo.get("id"), str)
+                or not todo.get("id")
+                or not isinstance(todo.get("title"), str)
+                or not todo.get("title").strip()
+                or not isinstance(todo.get("due_at", ""), str)
+                or not isinstance(todo.get("completed"), bool)
+                or not isinstance(todo.get("notification_enabled"), bool)
+            ):
+                return {}, "課程工作區格式錯誤：待辦項目欄位不正確。"
+            due_at = todo.get("due_at", "")
+            if due_at:
+                try:
+                    due_datetime = datetime.fromisoformat(due_at)
+                except ValueError:
+                    return {}, "課程工作區格式錯誤：待辦期限應使用 YYYY-MM-DDTHH:MM。"
+                if due_datetime.tzinfo is not None:
+                    return {}, "課程工作區格式錯誤：待辦期限應使用本地時間。"
+                if due_datetime.isoformat(timespec="minutes") != due_at:
+                    return {}, (
+                        "課程工作區格式錯誤：待辦期限應使用 "
+                        "YYYY-MM-DDTHH:MM。"
+                    )
+            if todo["notification_enabled"] and not due_at:
+                return {}, "課程工作區格式錯誤：沒有期限的待辦不能設定提醒。"
+            reminder_hours = todo.get("reminder_hours_before", 24)
+            if (
+                not isinstance(reminder_hours, int)
+                or isinstance(reminder_hours, bool)
+                or not 1 <= reminder_hours <= 168
+            ):
+                return {}, "課程工作區格式錯誤：提醒時間須為 1 到 168 小時。"
+            todo["due_at"] = due_at
+            todo["reminder_hours_before"] = reminder_hours
+        note["todos"] = todos
     return {
         "confirmed": confirmed,
         "notes": notes,

@@ -256,7 +256,7 @@ class ScrapeDemoTests(unittest.TestCase):
         self.assertEqual(compared[1]["teacher_gmail"], "")
 
     def test_default_scrape_does_not_include_1152(self):
-        self.assertEqual(len(scrape_demo.DEFAULT_DEMO_QUERIES), 11)
+        self.assertEqual(len(scrape_demo.DEFAULT_DEMO_QUERIES), 13)
         self.assertEqual(
             {semester for semester, department in scrape_demo.DEFAULT_DEMO_QUERIES},
             {"1151"},
@@ -265,6 +265,8 @@ class ScrapeDemoTests(unittest.TestCase):
             {department for semester, department in scrape_demo.DEFAULT_DEMO_QUERIES},
             set(scrape_demo.DEFAULT_DEPARTMENTS + scrape_demo.GENERAL_EDUCATION_UNITS),
         )
+        self.assertIn("資訊工程學系", scrape_demo.DEFAULT_DEPARTMENTS)
+        self.assertIn("電機工程學系", scrape_demo.DEFAULT_DEPARTMENTS)
 
     def test_week_calendar_uses_one_hour_rows(self):
         slots = app.hourly_time_slots()

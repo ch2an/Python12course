@@ -1,3 +1,4 @@
+import json
 import tempfile
 import unittest
 from pathlib import Path
@@ -29,6 +30,14 @@ class CourseWorkspaceTests(unittest.TestCase):
                     "1151::CS101-A": {
                         "text": "Remember the first lecture.",
                         "attachments": [],
+                        "todos": [{
+                            "id": "todo-1",
+                            "title": "Submit report",
+                            "due_at": "2026-09-10T12:00",
+                            "completed": False,
+                            "notification_enabled": True,
+                            "reminder_hours_before": 24,
+                        }],
                     }
                 },
             }
@@ -36,6 +45,56 @@ class CourseWorkspaceTests(unittest.TestCase):
             loaded, error = load_course_workspace(path)
             self.assertEqual(error, "")
             self.assertEqual(loaded, expected)
+
+    def test_existing_notes_get_an_empty_todo_list(self):
+        with tempfile.TemporaryDirectory() as temporary_directory:
+            path = Path(temporary_directory) / "course_workspace.json"
+            path.write_text(
+                json.dumps({
+                    "confirmed": ["1151::CS101-A"],
+                    "notes": {
+                        "1151::CS101-A": {
+                            "text": "Existing note",
+                            "attachments": [],
+                        }
+                    },
+                }),
+                encoding="utf-8",
+            )
+
+            workspace, error = load_course_workspace(path)
+
+            self.assertEqual(error, "")
+            self.assertEqual(
+                workspace["notes"]["1151::CS101-A"]["todos"],
+                [],
+            )
+
+    def test_rejects_invalid_todo_deadline(self):
+        with tempfile.TemporaryDirectory() as temporary_directory:
+            path = Path(temporary_directory) / "course_workspace.json"
+            path.write_text(
+                json.dumps({
+                    "notes": {
+                        "1151::CS101-A": {
+                            "todos": [{
+                                "id": "todo-1",
+                                "title": "Submit report",
+                                "due_at": "not-a-date",
+                                "completed": False,
+                                "notification_enabled": True,
+                                "reminder_hours_before": 24,
+                            }]
+                        }
+                    }
+                }),
+                encoding="utf-8",
+            )
+
+            workspace, error = load_course_workspace(path)
+
+            self.assertEqual(workspace, {})
+            self.assertIn("待辦期限", error)
 
     def test_media_upload_is_saved_and_identical_upload_is_not_duplicated(self):
         with tempfile.TemporaryDirectory() as temporary_directory:

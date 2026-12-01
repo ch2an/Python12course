@@ -25,6 +25,8 @@ DEFAULT_DEPARTMENTS = [
     "化學學系",
     "光電科學與工程學系",
     "理學院學士班",
+    "資訊工程學系",
+    "電機工程學系",
 ]
 GENERAL_EDUCATION_UNITS = ["核心通識課程", "通識教育中心"]
 DEFAULT_DEMO_QUERIES = [
@@ -403,7 +405,7 @@ def main():
     )
     parser.add_argument(
         "--semester",
-        help="學期代碼，例如 1151；省略時抓取 9 個文理學院單位與 2 個通識單位",
+        help="學期代碼，例如 1151；省略時抓取預設系所與 2 個通識單位",
     )
     parser.add_argument(
         "--department",

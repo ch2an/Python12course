@@ -71,7 +71,7 @@ if st.button("加入願望清單", disabled=not selected_course_key):
     workspace["confirmed"].append(selected_course_key)
     workspace["notes"].setdefault(
         selected_course_key,
-        {"text": "", "attachments": []},
+        {"text": "", "attachments": [], "todos": []},
     )
     save_error = save_course_workspace(workspace, "course_workspace.json")
     if save_error:
@@ -87,7 +87,10 @@ else:
 
 for key in confirmed_keys:
     course = course_by_key[key]
-    note = workspace["notes"].setdefault(key, {"text": "", "attachments": []})
+    note = workspace["notes"].setdefault(
+        key,
+        {"text": "", "attachments": [], "todos": []},
+    )
     widget_id = hashlib.sha256(key.encode("utf-8")).hexdigest()[:12]
     with st.container(border=True):
         title_columns = st.columns([5, 1])
@@ -131,6 +134,7 @@ for key in confirmed_keys:
             workspace["notes"][key] = {
                 "text": st.session_state[note_key],
                 "attachments": note.get("attachments", []),
+                "todos": note.get("todos", []),
             }
             save_error = save_course_workspace(
                 workspace,

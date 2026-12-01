@@ -1,4 +1,8 @@
-streamlit
+streamlit[pdf]
 openai
+google-genai
+pypdf
 requests
 Pillow
+streamlit-calendar
+holidays
