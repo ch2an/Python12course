@@ -471,84 +471,98 @@ if schedules:
         with plan_tab:
             plan = schedules[plan_index]
             selected_plan_courses = []
-            for course_index, recommended_course in enumerate(plan["courses"]):
-                course_id = recommended_course.get("course_id")
-                is_required = bool(
-                    curriculum_record
-                    and course_id
-                    in curriculum_record.get("required_course_ids", [])
-                )
-                course_category = category_map.get(course_id, "")
-                replacement_options = []
-                for candidate in recommendation_courses:
-                    if is_required and candidate.get("course_id") != course_id:
-                        continue
-                    if (
-                        not is_required
-                        and course_category
-                        and category_map.get(candidate.get("course_id"), "")
-                        != course_category
-                    ):
-                        continue
-                    replacement_options.append(candidate)
-                if not replacement_options:
-                    replacement_options = [recommended_course]
-
-                replacement_ids = [
-                    course.get("offering_id") for course in replacement_options
-                ]
-                current_id = recommended_course.get("offering_id")
-                if current_id not in replacement_ids:
-                    replacement_options.insert(0, recommended_course)
-                    replacement_ids.insert(0, current_id)
-                selected_id = st.selectbox(
-                    "課程 " + str(course_index + 1) + "（可替換）",
-                    replacement_ids,
-                    index=replacement_ids.index(current_id),
-                    format_func=lambda offering_id, choices=replacement_options: next(
-                        (
-                            str(course.get("course_name", "未提供"))
-                            + "｜"
-                            + str(course.get("teacher", "未提供"))
-                            + "｜"
-                            + str(course.get("section", "未提供"))
-                            + "｜"
-                            + format_course_restrictions(course)
-                            + "｜Gmail："
-                            + (verified_teacher_gmail(course) or "未提供")
-                            for course in choices
-                            if course.get("offering_id") == offering_id
-                        ),
-                        offering_id,
-                    ),
-                    key=(
-                        "planner_recommendation_"
-                        + selected_semester
-                        + "_"
-                        + str(plan_index)
-                        + "_"
-                        + str(course_index)
-                    ),
-                )
-                selected_course = next(
-                    course
-                    for course in replacement_options
-                    if course.get("offering_id") == selected_id
-                )
-                selected_plan_courses.append(selected_course)
-                st.caption(
-                    str(selected_course.get("course_id", "未提供"))
-                    + "｜"
-                    + str(selected_course.get("credits", "未提供"))
-                    + " 學分｜"
-                    + general_education_category_label(
-                        selected_course, category_map
+            with st.expander("調整方案課程（可選）"):
+                for course_index, recommended_course in enumerate(plan["courses"]):
+                    course_id = recommended_course.get("course_id")
+                    is_required = bool(
+                        curriculum_record
+                        and course_id
+                        in curriculum_record.get("required_course_ids", [])
                     )
-                    + "｜Gmail："
-                    + (verified_teacher_gmail(selected_course) or "未提供")
-                    + "｜時間："
-                    + format_course_time(selected_course)
-                )
+                    course_category = category_map.get(course_id, "")
+                    replacement_options = []
+                    for candidate in recommendation_courses:
+                        if is_required and candidate.get("course_id") != course_id:
+                            continue
+                        if (
+                            not is_required
+                            and course_category
+                            and category_map.get(candidate.get("course_id"), "")
+                            != course_category
+                        ):
+                            continue
+                        replacement_options.append(candidate)
+                    if not replacement_options:
+                        replacement_options = [recommended_course]
+
+                    replacement_ids = [
+                        course.get("offering_id") for course in replacement_options
+                    ]
+                    current_id = recommended_course.get("offering_id")
+                    if current_id not in replacement_ids:
+                        replacement_options.insert(0, recommended_course)
+                        replacement_ids.insert(0, current_id)
+                    selected_id = st.selectbox(
+                        "課程 " + str(course_index + 1),
+                        replacement_ids,
+                        index=replacement_ids.index(current_id),
+                        format_func=lambda offering_id, choices=replacement_options: next(
+                            (
+                                str(course.get("course_name", "未提供"))
+                                + "｜"
+                                + str(course.get("teacher", "未提供"))
+                                + "｜"
+                                + str(course.get("section", "未提供"))
+                                for course in choices
+                                if course.get("offering_id") == offering_id
+                            ),
+                            offering_id,
+                        ),
+                        key=(
+                            "planner_recommendation_"
+                            + selected_semester
+                            + "_"
+                            + str(plan_index)
+                            + "_"
+                            + str(course_index)
+                        ),
+                    )
+                    selected_course = next(
+                        course
+                        for course in replacement_options
+                        if course.get("offering_id") == selected_id
+                    )
+                    selected_plan_courses.append(selected_course)
+
+            recommendation_rows = []
+            for course in selected_plan_courses:
+                offering_type = course.get("offering_type")
+                if not offering_type:
+                    if course.get("is_required") is True:
+                        offering_type = "必修"
+                    elif course.get("is_required") is False:
+                        offering_type = "選修"
+                    else:
+                        offering_type = "未提供"
+                recommendation_rows.append({
+                    "課號": course.get("course_id", "未提供"),
+                    "課名": course.get("course_name", "未提供"),
+                    "班別": course.get("section", "未提供"),
+                    "教師": course.get("teacher", "未提供"),
+                    "學分": course.get("credits", "未提供"),
+                    "必選修": offering_type,
+                    "通識類型": general_education_category_label(
+                        course, category_map
+                    ),
+                    "修課限制": format_course_restrictions(course),
+                    "教師 Gmail": verified_teacher_gmail(course) or "未提供",
+                    "上課時間": format_course_time(course),
+                })
+            st.dataframe(
+                recommendation_rows,
+                width="stretch",
+                hide_index=True,
+            )
 
             total_credits = sum(
                 course.get("credits", 0)
