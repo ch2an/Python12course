@@ -71,12 +71,39 @@ def load_curriculum(file_path):
                 values = record.get(field, [])
                 if not isinstance(values, list) or not all(isinstance(value, str) for value in values):
                     return {}, file_path + " 的系級課程欄位 " + field + " 應為字串陣列"
+            course_groups = record.get("course_groups", [])
+            if not isinstance(course_groups, list):
+                return {}, file_path + " 的系級課程欄位 course_groups 應為 JSON 陣列"
+            for group in course_groups:
+                if not isinstance(group, dict):
+                    return {}, file_path + " 的課程群組應為 JSON 物件"
+                if not isinstance(group.get("name"), str) or not group.get("name", "").strip():
+                    return {}, file_path + " 的課程群組都要有 name"
+                if "grade" in group and (
+                    not isinstance(group["grade"], str) or not group["grade"].strip()
+                ):
+                    return {}, file_path + " 的課程群組 grade 應為非空字串"
+                course_ids = group.get("course_ids", [])
+                if not isinstance(course_ids, list) or not all(isinstance(value, str) for value in course_ids):
+                    return {}, file_path + " 的課程群組 course_ids 應為字串陣列"
+            unresolved_ids = record.get("unresolved_course_ids", [])
+            if not isinstance(unresolved_ids, list) or not all(
+                isinstance(value, str) for value in unresolved_ids
+            ):
+                return {}, file_path + " 的系級課程欄位 unresolved_course_ids 應為字串陣列"
+            if "admission_year" in record and (
+                not isinstance(record["admission_year"], int)
+                or isinstance(record["admission_year"], bool)
+            ):
+                return {}, file_path + " 的 admission_year 應為整數"
             sources = record.get("sources", [])
             if not valid_sources(sources):
                 return {}, file_path + " 的每筆系級課程資料都要提供含名稱和網址的 sources"
         for index, category in enumerate(data.get("general_education_categories", [])):
             if not isinstance(category, dict):
                 return {}, file_path + " 的第 " + str(index + 1) + " 筆通識分類應為 JSON 物件"
+            if category.get("course_type") not in ["CC", "GS"]:
+                return {}, file_path + " 的第 " + str(index + 1) + " 筆通識分類 course_type 應為 CC 或 GS"
             course_ids = category.get("course_ids", [])
             if not isinstance(course_ids, list) or not all(isinstance(value, str) for value in course_ids):
                 return {}, file_path + " 的通識分類 course_ids 應為字串陣列"
@@ -152,12 +179,18 @@ def departments_for_selection(courses):
 
 
 def course_type_label(course):
-    """分辨系所課程、核心通識和一般通識。"""
+    """依官方課號或開課單位分辨核心必修、通識選修和系所課程。"""
+    course_id = str(course.get("course_id", ""))
+    if course_id.startswith("CC"):
+        return "核心必修"
+    if course_id.startswith("GS"):
+        return "通識選修"
+
     department = course.get("department")
     if department == "核心通識課程":
-        return "核心通識"
+        return "核心必修"
     if department == "通識教育中心":
-        return "一般通識"
+        return "通識選修"
     return "系所課程"
 
 
@@ -165,7 +198,8 @@ def general_education_category_label(course, category_map):
     """只對通識課程顯示分類；系所課程使用破折號。"""
     if course_type_label(course) == "系所課程":
         return "—"
-    return category_map.get(course.get("course_id"), "未分類")
+    categories = category_map.get(course.get("course_id"), [])
+    return "、".join(categories) if categories else "未分類"
 
 
 def filter_course_scope(courses, course_scope, selected_category, category_map):
@@ -177,7 +211,13 @@ def filter_course_scope(courses, course_scope, selected_category, category_map):
             continue
         if course_scope == "通識課程" and course_type == "系所課程":
             continue
-        if selected_category and category_map.get(course.get("course_id")) != selected_category:
+        if (
+            selected_category
+            and selected_category not in category_map.get(
+                course.get("course_id"),
+                [],
+            )
+        ):
             continue
         result.append(course)
     return result
@@ -215,13 +255,28 @@ def find_curriculum(curriculum_data, department, grade, semester):
 
 
 def get_course_categories(curriculum_data):
-    """建立課號到官方通識類別的對照表。"""
+    """建立課號到官方通識類型與領域的對照表。"""
     categories = {}
     for category in curriculum_data.get("general_education_categories", []):
         category_name = category.get("name", "")
+        course_type = category.get("course_type")
+        if course_type == "CC":
+            type_label = "核心必修"
+        elif course_type == "GS":
+            type_label = "通識選修"
+        else:
+            continue
+        category_label = type_label + "-" + category_name
         for course_id in category.get("course_ids", []):
-            categories[course_id] = category_name
+            course_categories = categories.setdefault(course_id, [])
+            if category_label not in course_categories:
+                course_categories.append(category_label)
     return categories
+
+
+def course_category_labels(course, category_map):
+    """取得課程對應的所有官方通識分類。"""
+    return category_map.get(course.get("course_id"), [])
 
 
 def course_interest_score(course, interests):
@@ -280,6 +335,59 @@ def courses_for_recommendation(courses, department, curriculum_record):
     return result
 
 
+def course_id_matches(course_id, curriculum_course_id):
+    """讓沒有班別的課程地圖課號可對應任一開課班別。"""
+    course_id = str(course_id or "")
+    curriculum_course_id = str(curriculum_course_id or "")
+    if curriculum_course_id.endswith("-*"):
+        course_prefix = curriculum_course_id[:-2]
+        return course_id == course_prefix or course_id.startswith(course_prefix + "-")
+    if "-" not in curriculum_course_id:
+        return course_id == curriculum_course_id or course_id.startswith(
+            curriculum_course_id + "-"
+        )
+    return course_id == curriculum_course_id
+
+
+def applicable_course_groups(curriculum_record):
+    """只回傳未指定年級或符合目前年級的課程群組。"""
+    if not curriculum_record:
+        return []
+    grade = str(curriculum_record.get("grade", ""))
+    return [
+        group
+        for group in curriculum_record.get("course_groups", [])
+        if not group.get("grade") or str(group.get("grade")) == grade
+    ]
+
+
+def courses_for_curriculum_recommendation(courses, curriculum_record, category_map):
+    """限縮系級課程地圖推薦範圍，並保留已分類的通識課程。"""
+    if not curriculum_record or not curriculum_record.get("course_groups"):
+        return courses
+
+    eligible_course_ids = []
+    unresolved_course_ids = curriculum_record.get("unresolved_course_ids", [])
+    for group in applicable_course_groups(curriculum_record):
+        for course_id in group.get("course_ids", []):
+            if not any(
+                course_id_matches(course_id, unresolved_id)
+                for unresolved_id in unresolved_course_ids
+            ):
+                eligible_course_ids.append(course_id)
+
+    result = []
+    for course in courses:
+        group_match = any(
+            course_id_matches(course.get("course_id"), course_id)
+            for course_id in eligible_course_ids
+        )
+        category_match = bool(course_category_labels(course, category_map))
+        if group_match or category_match:
+            result.append(course)
+    return result
+
+
 def recommend_schedules(
     courses,
     curriculum_record,
@@ -291,22 +399,41 @@ def recommend_schedules(
     category_map,
     preferred_days=None,
     preferred_time_slots=None,
+    selected_course_group_names=None,
 ):
     """依系級、興趣、偏好上課日和學分條件建立多套課表草案。"""
     preferred_days = preferred_days or []
     preferred_time_slots = preferred_time_slots or []
+    selected_course_group_names = selected_course_group_names or []
     required_ids = []
     elective_ids = []
+    course_groups = []
+    unresolved_course_ids = []
     if curriculum_record:
         required_ids = curriculum_record.get("required_course_ids", [])
-        elective_ids = curriculum_record.get("elective_course_ids", [])
+        elective_ids = list(curriculum_record.get("elective_course_ids", []))
+        course_groups = applicable_course_groups(curriculum_record)
+        unresolved_course_ids = curriculum_record.get("unresolved_course_ids", [])
+
+    group_course_ids = []
+    for group in course_groups:
+        if selected_course_group_names and group.get("name") not in selected_course_group_names:
+            continue
+        for course_id in group.get("course_ids", []):
+            if not any(
+                course_id_matches(course_id, unresolved_id)
+                for unresolved_id in unresolved_course_ids
+            ):
+                group_course_ids.append(course_id)
+                if course_id not in elective_ids:
+                    elective_ids.append(course_id)
 
     required_courses = []
     missing_required = []
     for course_id in required_ids:
         found = False
         for course in courses:
-            if course.get("course_id") == course_id:
+            if course_id_matches(course.get("course_id"), course_id):
                 required_courses.append(course)
                 found = True
                 break
@@ -321,7 +448,16 @@ def recommend_schedules(
     for course in courses:
         if course.get("offering_id") in required_offering_ids:
             continue
-        if selected_categories and category_map.get(course.get("course_id")) not in selected_categories:
+        course_categories = course_category_labels(course, category_map)
+        group_match = any(
+            course_id_matches(course.get("course_id"), course_id)
+            for course_id in group_course_ids
+        )
+        if group_course_ids and not group_match and not course_categories:
+            continue
+        if selected_categories and not any(
+            category in selected_categories for category in course_categories
+        ) and not group_match:
             continue
         candidates.append(course)
 
@@ -330,7 +466,10 @@ def recommend_schedules(
             -course_preferred_time_score(course, preferred_time_slots),
             -course_preferred_day_score(course, preferred_days),
             -course_interest_score(course, interests),
-            0 if course.get("course_id") in elective_ids else 1,
+            0 if any(
+                course_id_matches(course.get("course_id"), course_id)
+                for course_id in elective_ids
+            ) else 1,
             str(course.get("course_name", "")),
         )
     )
@@ -368,6 +507,8 @@ def recommend_schedules(
             used_course_ids.append(course_id)
             total_credits += credits
 
+        if not option_courses:
+            continue
         signature = tuple(sorted(used_course_ids))
         if signature in seen_schedules:
             continue
@@ -620,18 +761,199 @@ def chat_schedule(
         return "", "AI 課表規劃未產生：Gemini API 呼叫失敗，請確認 API 金鑰與網路連線後重試。"
 
 
+def parse_unavailable_time_blocks(value):
+    """把明確的星期與時段文字轉成可驗證的不可上課區間。"""
+    text = str(value or "").strip()
+    compact_text = re.sub(r"\s+", "", text).lower()
+    if compact_text in [
+        "無",
+        "沒有",
+        "沒有限制",
+        "無限制",
+        "不限制",
+        "皆可",
+        "都可以",
+        "未提供",
+    ]:
+        return []
+
+    day_matches = list(re.finditer(r"(?:星期|禮拜|週)\s*([一二三四五六日天])", text))
+    if not day_matches:
+        return None
+
+    blocks = []
+    for index, day_match in enumerate(day_matches):
+        end_index = (
+            day_matches[index + 1].start()
+            if index + 1 < len(day_matches)
+            else len(text)
+        )
+        day_text = "日" if day_match.group(1) == "天" else day_match.group(1)
+        day_context = text[day_match.end():end_index]
+        normalized_context = re.sub(
+            r"(\d{1,2})\s*點\s*(\d{1,2})?\s*分?",
+            lambda match: (
+                str(int(match.group(1))).zfill(2)
+                + ":"
+                + str(int(match.group(2) or 0)).zfill(2)
+            ),
+            day_context,
+        )
+        time_ranges = re.findall(
+            r"(\d{1,2}:\d{2})\s*(?:-|–|—|到|至|~|～)\s*(\d{1,2}:\d{2})",
+            normalized_context,
+        )
+        if time_ranges:
+            for start, end in time_ranges:
+                if not valid_time(start) or not valid_time(end):
+                    return None
+                if time_in_minutes(start) >= time_in_minutes(end):
+                    return None
+                blocks.append({"day": day_text, "start": start, "end": end})
+            continue
+
+        if re.search(r"\d", day_context):
+            return None
+
+        periods = []
+        if any(word in day_context for word in ["早上", "上午", "早晨"]):
+            periods.append(("08:00", "12:00"))
+        if "中午" in day_context:
+            periods.append(("12:00", "13:00"))
+        if "下午" in day_context:
+            periods.append(("12:00", "18:00"))
+        if any(word in day_context for word in ["晚上", "夜間", "夜晚"]):
+            periods.append(("18:00", "23:00"))
+        if any(word in day_context for word in ["整天", "全天"]):
+            periods = [("00:00", "23:59")]
+        if not periods:
+            periods = [("00:00", "23:59")]
+        for start, end in periods:
+            blocks.append({"day": day_text, "start": start, "end": end})
+    return blocks
+
+
+def completed_course_ids_from_profile(profile, courses):
+    """把學生提供的已修課號或課名對應到課程代碼。"""
+    completed_text = str(profile.get("completed_courses", "")).strip()
+    completed_ids = {
+        course_id.split("-", 1)[0]
+        for course_id in re.findall(
+            r"\b[A-Z]{2,3}\d{3,4}(?:-[A-Z0-9*]+)?\b",
+            completed_text.upper(),
+        )
+    }
+    if completed_text in ["", "未提供", "沒有", "無", "不確定"]:
+        return completed_ids
+
+    for course in courses:
+        course_name = re.sub(
+            r"\s+",
+            "",
+            str(course.get("course_name", "")),
+        ).casefold()
+        for name in re.split(r"[,，、;；\n]", completed_text):
+            normalized_name = re.sub(
+                r"^(?:我)?(?:已修過|修過|已修|修了)",
+                "",
+                re.sub(r"\s+", "", name),
+            ).casefold()
+            if normalized_name and normalized_name == course_name:
+                course_id = str(course.get("course_id", "")).upper()
+                completed_ids.add(course_id.split("-", 1)[0])
+    return completed_ids
+
+
+def courses_for_schedule_constraints(profile, courses):
+    """排除已修課程與明確不可上課時段的班別。"""
+    unavailable_blocks = parse_unavailable_time_blocks(
+        profile.get("unavailable_times", "")
+    )
+    if unavailable_blocks is None:
+        return []
+
+    completed_ids = completed_course_ids_from_profile(profile, courses)
+    eligible = []
+    for course in courses:
+        course_id = str(course.get("course_id", "")).upper()
+        if course_id.split("-", 1)[0] in completed_ids:
+            continue
+        has_unavailable_time = any(
+            meeting.get("day") == block["day"]
+            and valid_time(meeting.get("start", ""))
+            and valid_time(meeting.get("end", ""))
+            and time_in_minutes(meeting["start"]) < time_in_minutes(block["end"])
+            and time_in_minutes(meeting["end"]) > time_in_minutes(block["start"])
+            for meeting in course.get("meeting_times", [])
+            for block in unavailable_blocks
+        )
+        if not has_unavailable_time:
+            eligible.append(course)
+    return eligible
+
+
+def required_course_ids_from_profile(profile):
+    """整理人工核對課程表與使用者明確輸入的必修課號。"""
+    required_ids = []
+    for course_id in profile.get("verified_required_course_ids", []):
+        if isinstance(course_id, str) and course_id not in required_ids:
+            required_ids.append(course_id)
+
+    required_text = str(profile.get("department_requirements", ""))
+    explicit_ids = re.findall(
+        r"\b[A-Z]{2,3}\d{3,4}(?:-[A-Z0-9*]+)?\b",
+        required_text.upper(),
+    )
+    for course_id in explicit_ids:
+        if course_id not in required_ids:
+            required_ids.append(course_id)
+    return required_ids
+
+
 def generate_schedule_draft(profile, courses, curriculum_documents=None):
-    """請 Gemini 只回傳實際開課的班別識別碼。"""
+    """依照學生限制和課程規定產生並驗證課表草案。"""
     try:
         api_key = st.secrets["GEMINI_API_KEY"]
     except (KeyError, StreamlitSecretNotFoundError):
-        return [], "AI 課表規劃不可用：請在 .streamlit/secrets.toml 設定 GEMINI_API_KEY。"
+        return [], "AI 課表規劃不可用：請在 .streamlit/secrets.toml 設定 GEMINI_API_KEY。", []
 
     if not isinstance(api_key, str) or not api_key.strip():
-        return [], "AI 課表規劃不可用：GEMINI_API_KEY 是空的。"
+        return [], "AI 課表規劃不可用：GEMINI_API_KEY 是空的。", []
+
+    if parse_unavailable_time_blocks(profile.get("unavailable_times", "")) is None:
+        return [], (
+            "無法確認不可上課時段；請用「星期一 08:00-10:00」的格式回答，"
+            "或回答「沒有限制」。"
+        ), []
+
+    eligible_courses = courses_for_schedule_constraints(profile, courses)
+    if not eligible_courses:
+        return [], "依照已修課程和不可上課時段篩選後，沒有可供排課的班別。", []
+
+    known_required_ids = required_course_ids_from_profile(profile)
+    completed_ids = completed_course_ids_from_profile(profile, courses)
+    required_ids_to_schedule = [
+        course_id
+        for course_id in known_required_ids
+        if course_id.upper().split("-", 1)[0] not in completed_ids
+    ]
+    missing_required_courses = [
+        course_id
+        for course_id in required_ids_to_schedule
+        if not any(
+            course_id_matches(course.get("course_id"), course_id)
+            for course in eligible_courses
+        )
+    ]
+    if missing_required_courses:
+        return [], (
+            "以下必修課目前沒有符合條件的開課班別，或與已修課／不可上課時段衝突："
+            + "、".join(missing_required_courses)
+            + "。請確認課程資料或調整限制後再試。"
+        ), []
 
     safe_courses = []
-    for course in courses:
+    for course in eligible_courses:
         safe_courses.append({
             "offering_id": course.get("offering_id", "未提供"),
             "course_id": course.get("course_id", "未提供"),
@@ -657,10 +979,16 @@ def generate_schedule_draft(profile, courses, curriculum_documents=None):
         }
         for document in curriculum_documents or []
     ]
+    curriculum_groups = profile.get("curriculum_course_groups", [])
+    target_credits = profile.get("target_credits", 0)
+    maximum_credits = profile.get("maximum_credits", 0)
     prompt = (
         "根據學生條件、中央大學官方規定和本學期開課資料，挑選適合的課程班別。"
         "只可選擇課程 JSON 中實際存在的 offering_id，不得創造或改寫識別碼。"
-        "遵守系級與組別規定，排除已修課程，盡量符合目標學分、上課限制和興趣。"
+        "必須納入已提供的明確必修課號；根據官方課程表辨認其餘適用的必修課，並全部納入。"
+        "排除已修課程及任何與不可上課時段重疊的班別。"
+        "總學分必須達到目標學分且不得超過上限；興趣、課程群組和偏好時段則盡量符合。"
+        "可參考結構化課程群組；群組若屬選修或方向選擇，不得誤當成全部必修。"
         "目前收錄的 114 學年度入學新生版本，依來源適用範圍可供 114 學年度及之後新生參考；"
         "不得套用到 113 學年度以前入學者，也不得自行擴大到其他系組。"
         "只能挑選有可辨識星期、開始與結束時間的班別。"
@@ -668,10 +996,22 @@ def generate_schedule_draft(profile, courses, curriculum_documents=None):
         "提醒使用者最後若同時中選衝堂課程，需自行退選其中課程。"
         "留意課程資料中的密碼卡及初選限制。"
         "PDF 文字可能無法完整保留表格欄位；若規定關係不明，不要自行推測。"
-        "請只回傳 JSON 物件，格式為 {\"offering_ids\": [\"課程班別識別碼\"]}，"
+        "請先根據官方規定列出辨認出的必修課號，再回傳 JSON 物件，格式為 "
+        "{\"required_course_ids\": [\"必修課號\"], "
+        "\"offering_ids\": [\"課程班別識別碼\"]}。"
+        "每個必修課號都必須對應到所選 offering；若課號已修過則不用重選。"
+        "若規定或資料不足以判定必修，請勿猜測，回傳空陣列。"
         "不要附加 Markdown、說明文字或其他欄位。\n\n"
         "學生條件："
         + json.dumps(profile, ensure_ascii=False)
+        + "\n\n已核對的必修課號："
+        + json.dumps(known_required_ids, ensure_ascii=False)
+        + "\n\n人工核對課程群組："
+        + json.dumps(curriculum_groups, ensure_ascii=False)
+        + "\n\n目標學分："
+        + str(target_credits)
+        + "；學分上限："
+        + str(maximum_credits)
         + "\n\n官方規定："
         + json.dumps(safe_documents, ensure_ascii=False)
         + "\n\n課程 JSON："
@@ -700,16 +1040,19 @@ def generate_schedule_draft(profile, courses, curriculum_documents=None):
                 ),
             )
         if not response.text:
-            return [], "AI 課表規劃未產生：Gemini 沒有回傳課表資料。"
+            return [], "AI 課表規劃未產生：Gemini 沒有回傳課表資料。", []
         try:
             result = json.loads(response.text)
         except json.JSONDecodeError:
-            return [], "AI 課表規劃未產生：Gemini 回傳格式無法讀取，請重試。"
+            return [], "AI 課表規劃未產生：Gemini 回傳格式無法讀取，請重試。", []
 
         offering_ids = result.get("offering_ids") if isinstance(result, dict) else None
+        reported_required_ids = (
+            result.get("required_course_ids") if isinstance(result, dict) else None
+        )
         allowed_ids = {
             course.get("offering_id")
-            for course in courses
+            for course in eligible_courses
             if isinstance(course.get("offering_id"), str)
         }
         if (
@@ -718,15 +1061,39 @@ def generate_schedule_draft(profile, courses, curriculum_documents=None):
             or not all(isinstance(value, str) for value in offering_ids)
             or len(offering_ids) != len(set(offering_ids))
             or any(value not in allowed_ids for value in offering_ids)
+            or not isinstance(reported_required_ids, list)
+            or not all(isinstance(value, str) for value in reported_required_ids)
+            or len(reported_required_ids) != len(set(reported_required_ids))
         ):
-            return [], "AI 課表規劃未產生：回傳的課程班別不符合本學期開課資料。"
+            return [], "AI 課表規劃未產生：回傳資料格式錯誤，或課程班別不符合本學期開課資料。", []
 
         selected_courses = [
-            course for course in courses
+            course for course in eligible_courses
             if course.get("offering_id") in offering_ids
         ]
         if len(selected_courses) != len(offering_ids):
-            return [], "AI 課表規劃未產生：部分課程班別資料無法確認。"
+            return [], "AI 課表規劃未產生：部分課程班別資料無法確認。", []
+
+        selected_required_ids = known_required_ids + [
+            course_id
+            for course_id in reported_required_ids
+            if course_id not in known_required_ids
+        ]
+        missing_selected_required_ids = [
+            course_id
+            for course_id in selected_required_ids
+            if course_id.upper().split("-", 1)[0] not in completed_ids
+            and not any(
+                course_id_matches(course.get("course_id"), course_id)
+                for course in selected_courses
+            )
+        ]
+        if missing_selected_required_ids:
+            return [], (
+                "AI 課表規劃未產生：草案漏掉應修課程 "
+                + "、".join(missing_selected_required_ids)
+                + "，請重試或調整條件。"
+            ), []
 
         missing_times = [
             course
@@ -740,7 +1107,7 @@ def generate_schedule_draft(profile, courses, curriculum_documents=None):
             )
         ]
         if missing_times:
-            return [], "AI 課表規劃未產生：部分班別缺少可排入週課表的完整時間。"
+            return [], "AI 課表規劃未產生：部分班別缺少可排入週課表的完整時間。", []
 
         duplicate_course_ids = {
             course.get("course_id")
@@ -751,20 +1118,37 @@ def generate_schedule_draft(profile, courses, curriculum_documents=None):
             ) > 1
         }
         if duplicate_course_ids:
-            return [], "AI 課表規劃未產生：同一課程被選入多個班別，請重試。"
+            return [], "AI 課表規劃未產生：同一課程被選入多個班別，請重試。", []
 
-        maximum_credits = profile.get("maximum_credits", 0)
+        unknown_credit_courses = [
+            course
+            for course in selected_courses
+            if not isinstance(course.get("credits"), (int, float))
+        ]
+        if unknown_credit_courses and (target_credits or maximum_credits):
+            return [], (
+                "AI 課表規劃未產生：部分課程沒有可核對的學分資料，"
+                "無法確認是否符合你的學分條件。"
+            ), []
         total_credits = sum(
             course.get("credits", 0)
             for course in selected_courses
             if isinstance(course.get("credits"), (int, float))
         )
         if maximum_credits and total_credits > maximum_credits:
-            return [], "AI 課表規劃未產生：草案超過你設定的學分上限，請重試。"
+            return [], "AI 課表規劃未產生：草案超過你設定的學分上限，請重試。", []
+        if target_credits and total_credits < target_credits:
+            return [], (
+                "AI 課表規劃未產生：草案只有 "
+                + str(total_credits)
+                + " 學分，低於你設定的目標 "
+                + str(target_credits)
+                + " 學分；請調整條件或確認開課資料。"
+            ), []
 
-        return offering_ids, ""
+        return offering_ids, "", selected_required_ids
     except (APIError, HttpTransportError):
-        return [], "AI 課表規劃未產生：Gemini API 呼叫失敗，請確認 API 金鑰與網路連線後重試。"
+        return [], "AI 課表規劃未產生：Gemini API 呼叫失敗，請確認 API 金鑰與網路連線後重試。", []
 
 
 def next_guided_planning_question(profile):
@@ -794,7 +1178,14 @@ def next_guided_planning_question(profile):
     if not unavailable_times or unavailable_times == "未提供":
         return (
             "unavailable_times",
-            "有哪些時段你不能上課？如果沒有，請回答「沒有限制」。",
+            "有哪些時段你不能上課？請用「星期一 08:00-10:00」格式回答；"
+            "如果沒有，請回答「沒有限制」。",
+        )
+    if parse_unavailable_time_blocks(unavailable_times) is None:
+        return (
+            "unavailable_times",
+            "我無法確認這個時段；請用「星期一 08:00-10:00」格式回答，"
+            "或回答「沒有限制」。",
         )
 
     interests = str(profile.get("interests", "")).strip()
@@ -802,6 +1193,13 @@ def next_guided_planning_question(profile):
         return (
             "interests",
             "你有特別感興趣或想優先修的領域嗎？沒有的話請回答「沒有偏好」。",
+        )
+    workload = str(profile.get("workload", "未指定")).strip()
+    if workload not in ["輕量", "中等", "挑戰", "不指定", "沒有偏好"]:
+        return (
+            "workload",
+            "你希望這學期的課業負荷是輕量、中等還是挑戰？"
+            "如果沒有偏好，請回答「不指定」。",
         )
     return None
 
@@ -827,6 +1225,17 @@ def record_guided_planning_answer(profile, field, answer):
         if field == "maximum_credits" and value < profile.get("target_credits", 0):
             return "可接受的學分上限不能低於目標學分，請再回答一次。"
         profile[field] = value
+    elif field == "unavailable_times":
+        if parse_unavailable_time_blocks(answer) is None:
+            return (
+                "請用「星期一 08:00-10:00」格式描述時段，"
+                "或回答「沒有限制」。"
+            )
+        profile[field] = answer
+    elif field == "workload":
+        if answer not in ["輕量", "中等", "挑戰", "不指定", "沒有偏好"]:
+            return "請回答「輕量」、「中等」、「挑戰」或「不指定」。"
+        profile[field] = answer
     else:
         profile[field] = answer
     return ""
@@ -940,6 +1349,48 @@ def show_sources(sources):
             st.write("  - 備註：" + str(source["note"]))
 
 
+def show_course_details(course, category_map):
+    """顯示完整課程資訊、評價與資料來源。"""
+    st.subheader("課程詳情")
+    detail_columns = st.columns(2)
+    with detail_columns[0]:
+        st.write("課名：" + str(course.get("course_name", "未提供")))
+        st.write("課號：" + str(course.get("course_id", "未提供")))
+        st.write("系所：" + str(course.get("department", "未提供")))
+        st.write("班別：" + str(course.get("section", "未提供")))
+        st.write("教師：" + str(course.get("teacher", "未提供")))
+        st.write("課程類型：" + course_type_label(course))
+        st.write(
+            "通識分類："
+            + general_education_category_label(course, category_map)
+        )
+        st.write("必選修：" + format_required(course.get("is_required")))
+        st.write("選課限制：" + format_course_restrictions(course))
+        show_teacher_gmail(verified_teacher_gmail(course))
+        st.write("學分：" + str(course.get("credits", "未提供")))
+    with detail_columns[1]:
+        st.write("上課時間：" + format_course_time(course))
+        st.write("官方節次與教室：" + str(course.get("time", "未提供")))
+        st.write("評分方式：" + str(course.get("grading", "未提供")))
+        st.write("教學風格：" + str(course.get("teaching_style", "未提供")))
+
+    st.markdown("#### 課程評價")
+    reviews = course.get("reviews", [])
+    if reviews:
+        for review in reviews:
+            st.write("- " + str(review))
+    else:
+        st.caption("目前沒有整理這門課的修課心得。")
+    st.page_link(
+        "pages/課程評價.py",
+        label="前往課程評價頁",
+        icon=":material/reviews:",
+    )
+
+    st.markdown("#### 資料來源")
+    show_sources(course.get("sources", []))
+
+
 def make_schedule_event(course):
     """把一個課程班別轉成週曆上的課堂事件。"""
     events = []
@@ -1005,6 +1456,63 @@ def schedule_plan_rows(courses):
         row.pop("_day_order")
         row.pop("_start")
     return rows
+
+
+def schedule_plan_week_grid(courses):
+    """建立週課表格子資料，並保留各格可點選的課程班別。"""
+    time_slots = set(hourly_time_slots())
+    cell_entries = {}
+    unscheduled = []
+
+    for course in courses:
+        offering_id = course.get("offering_id")
+        valid_meetings = 0
+        for meeting in course.get("meeting_times", []):
+            start = meeting.get("start", "")
+            end = meeting.get("end", "")
+            day = meeting.get("day")
+            if (
+                day not in DAY_NAMES
+                or not valid_time(start)
+                or not valid_time(end)
+                or time_in_minutes(start) >= time_in_minutes(end)
+            ):
+                continue
+
+            valid_meetings += 1
+            first_slot = time_in_minutes(start) // 60 * 60
+            for start_slot in range(
+                first_slot,
+                time_in_minutes(end),
+                60,
+            ):
+                time_slots.add(start_slot)
+                cell_entries.setdefault((start_slot, day), {}).setdefault(
+                    offering_id,
+                    course,
+                )
+
+        if not valid_meetings:
+            unscheduled.append(course)
+
+    sorted_time_slots = sorted(time_slots)
+    rows = []
+    cell_courses = {}
+    for start_slot in sorted_time_slots:
+        row = {"時間": format_table_time(start_slot)}
+        for day in DAY_NAMES:
+            day_column = "星期" + day
+            courses_in_cell = list(
+                cell_entries.get((start_slot, day), {}).values()
+            )
+            row[day_column] = "、".join(
+                str(course.get("course_name", "未提供"))
+                for course in courses_in_cell
+            )
+            if courses_in_cell:
+                cell_courses[(start_slot, day)] = courses_in_cell
+        rows.append(row)
+    return rows, sorted_time_slots, cell_courses, unscheduled
 
 
 def schedule_plan_conflicts(courses, existing_events=None, semester=""):
@@ -1430,7 +1938,7 @@ def show_week_calendar(courses, semester, curriculum_data=None):
             selected_department = st.selectbox(
                 "系級－系所",
                 [""] + departments,
-                format_func=lambda value: value or "全部系所（含核心通識）",
+                format_func=lambda value: value or "全部系所（含核心必修）",
                 key="schedule_filter_department",
             )
         with selector_columns[1]:
@@ -2104,7 +2612,7 @@ def format_semester(semester):
 
 def course_search_page():
     """載入資料並顯示搜尋、篩選、詳情與比較介面。"""
-    st.title("中央大學選課助手 MVP")
+    st.title("中央大學選課助手")
     st.header("課程搜尋與比較")
     st.caption("課程資料來自中大官方公開查詢；本工具不取代選課系統，也不自動確認衝堂。")
 
@@ -2129,8 +2637,8 @@ def course_search_page():
     term_departments = departments_for_selection(term_courses)
     general_education_units = []
     for unit, label in [
-        ("核心通識課程", "核心通識"),
-        ("通識教育中心", "一般通識"),
+        ("核心通識課程", "核心必修"),
+        ("通識教育中心", "通識選修"),
     ]:
         if any(course.get("department") == unit for course in term_courses):
             general_education_units.append(label)
@@ -2153,19 +2661,19 @@ def course_search_page():
         "課程範圍",
         ["全部課程", "系所課程", "通識課程"],
     )
-    available_general_categories = sorted(set(
-        category_map.get(course.get("course_id"), "")
+    available_general_categories = sorted({
+        category
         for course in term_courses
         if course_type_label(course) != "系所課程"
-        and category_map.get(course.get("course_id"), "")
-    ))
+        for category in course_category_labels(course, category_map)
+    })
     selected_general_category = st.sidebar.selectbox(
-        "通識類型",
+        "通識分類（類型－領域）",
         [""] + available_general_categories,
-        format_func=lambda value: value or "全部通識類型",
+        format_func=lambda value: value or "全部通識分類",
     )
     if not available_general_categories:
-        st.sidebar.caption("目前沒有已核對的通識類型資料，課程會標示「未分類」。")
+        st.sidebar.caption("目前沒有已核對的通識分類資料，課程會標示「未分類」。")
     required_options = st.sidebar.multiselect("必選修", ["必修", "選修"])
     credit_options = sorted(set(course.get("credits") for course in term_courses if isinstance(course.get("credits"), int)))
     selected_credits = st.sidebar.multiselect("學分", credit_options)
@@ -2204,7 +2712,7 @@ def course_search_page():
             "課號": course.get("course_id", "未提供"),
             "課名": course.get("course_name", "未提供"),
             "課程類型": course_type_label(course),
-            "通識類型": general_education_category_label(course, category_map),
+            "通識分類": general_education_category_label(course, category_map),
             "教師": course.get("teacher", "未提供"),
             "選課限制": format_course_restrictions(course),
             "老師 Gmail": verified_teacher_gmail(course) or "未提供",
@@ -2247,40 +2755,7 @@ def course_search_page():
         ),
     )
 
-    st.markdown("### 課程詳情")
-    detail_columns = st.columns(2)
-    with detail_columns[0]:
-        st.write("課名：" + str(selected_course.get("course_name", "未提供")))
-        st.write("系所：" + str(selected_course.get("department", "未提供")))
-        st.write("班別：" + str(selected_course.get("section", "未提供")))
-        st.write("教師：" + str(selected_course.get("teacher", "未提供")))
-        st.write("課程類型：" + course_type_label(selected_course))
-        st.write(
-            "通識類型："
-            + general_education_category_label(selected_course, category_map)
-        )
-        st.write("必選修：" + format_required(selected_course.get("is_required")))
-        st.write("選課限制：" + format_course_restrictions(selected_course))
-        show_teacher_gmail(verified_teacher_gmail(selected_course))
-        st.write("學分：" + str(selected_course.get("credits", "未提供")))
-    with detail_columns[1]:
-        st.write(
-            "上課時間："
-            + format_course_time(selected_course)
-        )
-        st.write("官方節次與教室：" + str(selected_course.get("time", "未提供")))
-        st.write("評分方式：" + str(selected_course.get("grading", "未提供")))
-        st.write("教學風格：" + str(selected_course.get("teaching_style", "未提供")))
-        reviews = selected_course.get("reviews", [])
-        if reviews:
-            st.write("修課心得：")
-            for review in reviews:
-                st.write("- " + str(review))
-        else:
-            st.write("修課心得：未提供")
-
-    st.markdown("#### 資料來源")
-    show_sources(selected_course.get("sources", []))
+    show_course_details(selected_course, category_map)
 
     st.markdown("## 並排比較")
     if not selected_offerings:
@@ -2297,7 +2772,7 @@ def course_search_page():
             st.write("選課限制：" + format_course_restrictions(course))
             show_teacher_gmail(course.get("teacher_gmail", ""))
             st.write("課程類型：" + str(course["course_type"]))
-            st.write("通識類型：" + str(course["general_education_category"]))
+            st.write("通識分類：" + str(course["general_education_category"]))
             st.write("必選修：" + format_required(course["is_required"]))
             st.write("學分：" + str(course["credits"]))
             st.write("上課時間：" + format_course_time(course))

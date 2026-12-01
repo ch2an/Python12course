@@ -17,10 +17,18 @@ from curriculum_sources import (
 )
 from app import (
     UNDERGRADUATE_YEAR_OPTIONS,
+    DAY_NAMES,
     add_schedule_plan_to_week,
     apply_schedule_plan,
+    applicable_course_groups,
+    chat_schedule,
+    completed_course_ids_from_profile,
+    courses_for_curriculum_recommendation,
     courses_for_recommendation,
+    courses_for_schedule_constraints,
     courses_for_semester,
+    course_id_matches,
+    course_category_labels,
     departments_for_selection,
     generate_schedule_draft,
     find_curriculum,
@@ -37,9 +45,12 @@ from app import (
     next_guided_planning_question,
     recommend_schedules,
     record_guided_planning_answer,
+    required_course_ids_from_profile,
     schedule_plan_conflicts,
-    schedule_plan_rows,
+    schedule_plan_week_grid,
     save_schedule,
+    show_course_details,
+    show_week_calendar,
     verified_teacher_gmail,
 )
 from course_workspace import (
@@ -452,6 +463,66 @@ recommendation_courses = courses_for_recommendation(
     department,
     curriculum_record,
 )
+chat_recommendation_courses = courses_for_curriculum_recommendation(
+    recommendation_courses,
+    curriculum_record,
+    category_map,
+)
+selected_course_group_names = []
+if curriculum_record and curriculum_record.get("course_groups"):
+    course_group_options = {}
+    unavailable_course_groups = []
+    unresolved_course_ids = curriculum_record.get("unresolved_course_ids", [])
+    for group in applicable_course_groups(curriculum_record):
+        matching_course_ids = set()
+        for course in recommendation_courses:
+            if any(
+                course_id_matches(course.get("course_id"), unresolved_id)
+                for unresolved_id in unresolved_course_ids
+            ):
+                continue
+            if any(
+                course_id_matches(course.get("course_id"), course_id)
+                for course_id in group.get("course_ids", [])
+                if not any(
+                    course_id_matches(course_id, unresolved_id)
+                    for unresolved_id in unresolved_course_ids
+                )
+            ):
+                matching_course_ids.add(course.get("course_id"))
+        if matching_course_ids:
+            label = group["name"] + "（本學期 " + str(len(matching_course_ids)) + " 門）"
+            course_group_options[label] = group["name"]
+        else:
+            unavailable_course_groups.append(group["name"])
+
+    st.caption("選擇課程群組可優先推薦該群組課程；留空會納入所有有開課的群組。")
+    if course_group_options:
+        st.session_state["planner_course_groups"] = [
+            label
+            for label in st.session_state.get("planner_course_groups", [])
+            if label in course_group_options
+        ]
+        selected_group_labels = st.multiselect(
+            "優先推薦的系級課程群組",
+            list(course_group_options),
+            key="planner_course_groups",
+        )
+        selected_course_group_names = [
+            course_group_options[label] for label in selected_group_labels
+        ]
+    else:
+        st.session_state["planner_course_groups"] = []
+    if unavailable_course_groups:
+        st.info(
+            "本學期課程資料中沒有開課紀錄的群組："
+            + "、".join(unavailable_course_groups)
+        )
+    if unresolved_course_ids:
+        st.warning(
+            "以下課號在官方資料中有衝突，尚未核實，暫不納入推薦："
+            + "、".join(unresolved_course_ids)
+        )
 if not any(
     course.get("target_year")
     and course.get("target_year") != "未提供"
@@ -462,13 +533,11 @@ if not any(
         "但不會用來篩選課程。"
     )
 
-available_categories = sorted(
-    set(
-        category_map.get(course.get("course_id"), "")
-        for course in recommendation_courses
-        if category_map.get(course.get("course_id"), "")
-    )
-)
+available_categories = sorted({
+    category
+    for course in recommendation_courses
+    for category in course_category_labels(course, category_map)
+})
 selected_categories = []
 if available_categories:
     selected_categories = st.multiselect(
@@ -509,6 +578,7 @@ schedules, missing_required = recommend_schedules(
     category_map,
     preferred_days,
     preferred_time_slots,
+    selected_course_group_names=selected_course_group_names,
 )
 if missing_required:
     st.warning(
@@ -527,29 +597,28 @@ if schedules:
         with plan_tab:
             plan = schedules[plan_index]
             selected_plan_courses = []
-            with st.expander("調整方案課程（可選）"):
-                for course_index, recommended_course in enumerate(plan["courses"]):
-                    course_id = recommended_course.get("course_id")
-                    is_required = bool(
-                        curriculum_record
-                        and course_id
-                        in curriculum_record.get("required_course_ids", [])
-                    )
-                    course_category = category_map.get(course_id, "")
-                    replacement_options = []
-                    for candidate in recommendation_courses:
-                        if is_required and candidate.get("course_id") != course_id:
-                            continue
-                        if (
-                            not is_required
-                            and course_category
-                            and category_map.get(candidate.get("course_id"), "")
-                            != course_category
-                        ):
-                            continue
-                        replacement_options.append(candidate)
-                    if not replacement_options:
-                        replacement_options = [recommended_course]
+            for course_index, recommended_course in enumerate(plan["courses"]):
+                course_id = recommended_course.get("course_id")
+                is_required = bool(
+                    curriculum_record
+                    and course_id
+                    in curriculum_record.get("required_course_ids", [])
+                )
+                course_category = category_map.get(course_id, "")
+                replacement_options = []
+                for candidate in recommendation_courses:
+                    if is_required and candidate.get("course_id") != course_id:
+                        continue
+                    if (
+                        not is_required
+                        and course_category
+                        and category_map.get(candidate.get("course_id"), "")
+                        != course_category
+                    ):
+                        continue
+                    replacement_options.append(candidate)
+                if not replacement_options:
+                    replacement_options = [recommended_course]
 
                     replacement_ids = [
                         course.get("offering_id") for course in replacement_options
@@ -694,6 +763,21 @@ profile = {
     "transfer_student": transfer_student,
     "campus_bachelor": campus_bachelor,
 }
+planning_profile = dict(profile)
+planning_profile["verified_required_course_ids"] = (
+    curriculum_record.get("required_course_ids", [])
+    if curriculum_record
+    else []
+)
+planning_profile["curriculum_course_groups"] = [
+    {
+        "name": group.get("name", ""),
+        "type": group.get("type", ""),
+        "course_ids": group.get("course_ids", []),
+    }
+    for group in applicable_course_groups(curriculum_record)
+]
+planning_profile["preferred_course_group_names"] = selected_course_group_names
 
 if st.button("儲存這些條件至個人檔案", key="save_planner_profile"):
     profile_to_save = dict(profile)
@@ -727,17 +811,19 @@ if planning_context_error:
 chat_scope_signature = json.dumps(
     {
         "semester": selected_semester,
-        "profile": profile,
+        "profile": planning_profile,
         "group": department_group,
+        "course_groups": selected_course_group_names,
     },
     ensure_ascii=False,
     sort_keys=True,
 )
 if st.session_state.get("_planner_chat_scope_signature") != chat_scope_signature:
     st.session_state["chat_history"] = []
-    st.session_state["planner_guided_profile"] = dict(profile)
+    st.session_state["planner_guided_profile"] = dict(planning_profile)
     st.session_state["planner_draft_rows"] = []
     st.session_state["planner_ai_courses"] = []
+    st.session_state["planner_ai_required_course_ids"] = []
     st.session_state["planner_draft_created"] = False
     st.session_state["planner_plan_confirmed"] = False
     st.session_state.setdefault("planner_draft_next_row_id", 0)
@@ -815,50 +901,44 @@ if question:
                         department,
                         curriculum_text,
                     )
-                    curriculum_course_ids = course_ids_from_curriculum_text(
-                        curriculum_text
+                    ai_courses = courses_for_schedule_constraints(
+                        guided_profile,
+                        ai_courses,
                     )
-                    has_professional_offerings = any(
-                        course.get("department") == department
-                        or str(course.get("course_id", "")).split("-", 1)[0]
-                        in curriculum_course_ids
-                        for course in ai_courses
-                        if course.get("department")
-                        not in ["核心通識課程", "通識教育中心"]
+                    (
+                        offering_ids,
+                        plan_error,
+                        required_course_ids,
+                    ) = generate_schedule_draft(
+                        guided_profile,
+                        ai_courses,
+                        curriculum_documents,
                     )
-                    if department and not has_professional_offerings:
-                        answer_text = (
-                            "所選學期沒有載入這個系組的專業開課資料；"
-                            "請先更新 courses.json，再繼續規劃。"
-                        )
+                    if plan_error:
+                        answer_text = plan_error
                     else:
-                        offering_ids, plan_error = generate_schedule_draft(
-                            guided_profile,
-                            ai_courses,
-                            curriculum_documents,
+                        st.session_state["planner_ai_courses"] = ai_courses
+                        st.session_state["planner_ai_required_course_ids"] = (
+                            required_course_ids
                         )
-                        if plan_error:
-                            answer_text = plan_error
-                        else:
-                            st.session_state["planner_ai_courses"] = ai_courses
-                            next_row_id = st.session_state[
-                                "planner_draft_next_row_id"
-                            ]
-                            st.session_state["planner_draft_rows"] = []
-                            for offering_id in offering_ids:
-                                st.session_state["planner_draft_rows"].append({
-                                    "row_id": next_row_id,
-                                    "offering_id": offering_id,
-                                })
-                                next_row_id += 1
-                            st.session_state[
-                                "planner_draft_next_row_id"
-                            ] = next_row_id
-                            st.session_state["planner_draft_created"] = True
-                            answer_text = (
-                                "我已依照你的條件整理出課表草案，"
-                                "請檢查下方表格並調整。"
-                            )
+                        next_row_id = st.session_state[
+                            "planner_draft_next_row_id"
+                        ]
+                        st.session_state["planner_draft_rows"] = []
+                        for offering_id in offering_ids:
+                            st.session_state["planner_draft_rows"].append({
+                                "row_id": next_row_id,
+                                "offering_id": offering_id,
+                            })
+                            next_row_id += 1
+                        st.session_state[
+                            "planner_draft_next_row_id"
+                        ] = next_row_id
+                        st.session_state["planner_draft_created"] = True
+                        answer_text = (
+                            "我已依照你的條件整理出課表草案，"
+                            "請檢查下方表格並調整。"
+                        )
 
     st.session_state["chat_history"].append({
         "role": "assistant",
@@ -866,8 +946,6 @@ if question:
     })
     with st.chat_message("assistant"):
         st.markdown(answer_text)
-    if st.session_state.get("planner_draft_created"):
-        st.rerun()
 
 if st.session_state.get("planner_draft_created"):
     st.markdown("### 課表草案（可調整）")
@@ -888,8 +966,6 @@ if st.session_state.get("planner_draft_created"):
             draft_options,
             format_func=lambda offering_id: (
                 str(draft_course_map[offering_id].get("course_name", "未提供"))
-                + "｜"
-                + str(draft_course_map[offering_id].get("course_id", "未提供"))
                 + "｜"
                 + str(draft_course_map[offering_id].get("section", "未提供"))
                 + "｜"
@@ -916,83 +992,131 @@ if st.session_state.get("planner_draft_created"):
         for row in st.session_state["planner_draft_rows"]
         if row["offering_id"] in draft_course_map
     ]
-    if selected_draft_courses:
-        st.dataframe(
-            schedule_plan_rows(selected_draft_courses),
-            width="stretch",
-            hide_index=True,
-            alt="AI 課表草案，按星期和上課時間排列",
+    guided_profile = st.session_state["planner_guided_profile"]
+    required_course_ids = required_course_ids_from_profile(guided_profile)
+    required_course_ids.extend(
+        course_id
+        for course_id in st.session_state.get(
+            "planner_ai_required_course_ids",
+            [],
         )
-    else:
-        st.info("目前草案沒有課程；你可以從下方新增班別。")
-    total_draft_credits = sum(
+        if course_id not in required_course_ids
+    )
+    completed_course_ids = completed_course_ids_from_profile(
+        guided_profile,
+        st.session_state["planner_ai_courses"],
+    )
+    missing_required_course_ids = [
+        course_id
+        for course_id in required_course_ids
+        if course_id.upper().split("-", 1)[0] not in completed_course_ids
+        and not any(
+            course_id_matches(course.get("course_id"), course_id)
+            for course in selected_draft_courses
+        )
+    ]
+    draft_credits = sum(
         course.get("credits", 0)
         for course in selected_draft_courses
         if isinstance(course.get("credits"), (int, float))
     )
-    st.caption(
-        "草案共 "
-        + str(total_draft_credits)
-        + " 學分；目標 "
-        + str(st.session_state["planner_guided_profile"].get("target_credits", "未提供"))
-        + " 學分。"
+    unknown_credit_courses = any(
+        not isinstance(course.get("credits"), (int, float))
+        for course in selected_draft_courses
     )
-    if (
-        isinstance(
-            st.session_state["planner_guided_profile"].get("target_credits"),
-            int,
+    target_credits = guided_profile.get("target_credits", 0)
+    maximum_credits = guided_profile.get("maximum_credits", 0)
+    draft_credit_error = (
+        unknown_credit_courses
+        or bool(target_credits and draft_credits < target_credits)
+        or bool(maximum_credits and draft_credits > maximum_credits)
+    )
+    if selected_draft_courses:
+        st.caption(
+            "草案以星期和時段排列。點選有課程的格子即可查看評價與詳細資訊；"
+            "同一格有多門課時可以選擇要查看的班別。"
         )
-        and total_draft_credits
-        < st.session_state["planner_guided_profile"]["target_credits"]
-    ):
-        st.info("目前開課資料不足以達到目標學分；請調整班別或確認是否有其他課程。")
-
-    selected_offering_ids = {
-        row["offering_id"] for row in st.session_state["planner_draft_rows"]
-    }
-    add_options = [
-        offering_id for offering_id in draft_options
-        if offering_id not in selected_offering_ids
-    ]
-    add_options_signature = hashlib.sha256(
-        "|".join(add_options).encode("utf-8")
-    ).hexdigest()[:10]
-    add_columns = st.columns([8, 2])
-    new_offering_id = add_columns[0].selectbox(
-        "新增一門課程",
-        [""] + add_options,
-        format_func=lambda offering_id: (
-            "選擇要加入的班別"
-            if not offering_id
-            else (
-                str(draft_course_map[offering_id].get("course_name", "未提供"))
-                + "｜"
-                + str(draft_course_map[offering_id].get("section", "未提供"))
-                + "｜"
-                + format_course_time(draft_course_map[offering_id])
+        (
+            timetable_rows,
+            timetable_slots,
+            timetable_courses,
+            unscheduled_courses,
+        ) = schedule_plan_week_grid(selected_draft_courses)
+        st.dataframe(
+            timetable_rows,
+            width="stretch",
+            hide_index=True,
+            alt="AI 課表草案，依星期和時段排列，可選取課程查看詳細資訊",
+            on_select="rerun",
+            selection_mode="single-cell",
+            key="planner_draft_week_grid",
+            height=620,
+        )
+        selection_state = st.session_state.get(
+            "planner_draft_week_grid",
+            {},
+        )
+        selected_cells = selection_state.get("selection", {}).get("cells", [])
+        selected_detail_courses = []
+        if selected_cells:
+            row_index, column_name = selected_cells[0]
+            if (
+                column_name in {"星期" + day for day in DAY_NAMES}
+                and 0 <= row_index < len(timetable_slots)
+            ):
+                selected_detail_courses = timetable_courses.get(
+                    (
+                        timetable_slots[row_index],
+                        column_name.removeprefix("星期"),
+                    ),
+                    [],
+                )
+        if len(selected_detail_courses) == 1:
+            with st.container(border=True):
+                show_course_details(selected_detail_courses[0], category_map)
+        elif len(selected_detail_courses) > 1:
+            selected_detail_course = st.selectbox(
+                "選擇要查看的課程",
+                selected_detail_courses,
+                format_func=lambda course: (
+                    str(course.get("course_name", "未提供"))
+                    + "｜"
+                    + str(course.get("section", "未提供"))
+                    + "｜"
+                    + str(course.get("teacher", "未提供"))
+                ),
+                key="planner_draft_detail_course",
             )
-        ),
-        key="planner_draft_add_course_" + add_options_signature,
-        disabled=not add_options,
-    )
-    if add_columns[1].button(
-        "加入草案",
-        key="planner_draft_add_button",
-        disabled=not new_offering_id,
-    ):
-        next_row_id = st.session_state["planner_draft_next_row_id"]
-        st.session_state["planner_draft_rows"].append({
-            "row_id": next_row_id,
-            "offering_id": new_offering_id,
-        })
-        st.session_state["planner_draft_next_row_id"] = next_row_id + 1
-        st.rerun()
+            with st.container(border=True):
+                show_course_details(selected_detail_course, category_map)
+        elif selected_cells:
+            st.caption("點選有課程的格子，即可查看該課程的詳細資訊。")
+
+        if unscheduled_courses:
+            st.warning(
+                "部分課程缺少可辨識的上課時段，未顯示在週課表中："
+                + "、".join(
+                    str(course.get("course_name", "未提供"))
+                    for course in unscheduled_courses
+                )
+            )
+        st.caption("目前草案共 " + str(draft_credits) + " 學分。")
+        if missing_required_course_ids:
+            st.warning(
+                "目前草案缺少必修課："
+                + "、".join(missing_required_course_ids)
+                + "。請先補回必修課再確認。"
+            )
+        if draft_credit_error:
+            st.warning("目前草案不符合學分目標或上限，請調整後再確認。")
+    else:
+        st.info("目前草案沒有課程；你可以從下方新增班別。")
 
     duplicate_course_ids = []
     selected_course_ids = []
     for course in selected_draft_courses:
         course_id = course.get("course_id", "未提供")
-        if course_id in selected_course_ids and course_id not in duplicate_course_ids:
+        if course_id in selected_course_ids:
             duplicate_course_ids.append(course_id)
         selected_course_ids.append(course_id)
     draft_conflicts = schedule_plan_conflicts(
@@ -1001,14 +1125,11 @@ if st.session_state.get("planner_draft_created"):
         selected_semester,
     )
     if duplicate_course_ids:
-        st.warning(
-            "草案包含同一課程的多個班別，請替換或移除重複班別："
-            + "、".join(duplicate_course_ids)
-        )
+        st.warning("草案包含重複課程；請移除重複班別：" + "、".join(duplicate_course_ids))
     if draft_conflicts:
         st.warning(
-            "草案中有時間重疊的課程，仍可加入週課表作為預選規劃；"
-            "若最後同時中選衝堂課程，請自行到選課系統退選其中課程。"
+            "草案中有時間重疊的課程；若最後同時中選衝堂課程，"
+            "請自行到選課系統退選其中課程。"
         )
 
     if st.button(
@@ -1018,27 +1139,15 @@ if st.session_state.get("planner_draft_created"):
         disabled=(
             not selected_draft_courses
             or bool(duplicate_course_ids)
+            or bool(missing_required_course_ids)
+            or draft_credit_error
         ),
     ):
-        previous_schedule_events = list(st.session_state.schedule_events)
-        applied, missing_times, duplicate_course_ids = add_schedule_plan_to_week(
+        applied, missing_times, duplicate_ids = add_schedule_plan_to_week(
             selected_draft_courses,
             selected_semester,
         )
-        if not applied:
-            if missing_times:
-                st.error(
-                    "有課程缺少有效的上課時間，未加入週課表："
-                    + "、".join(missing_times)
-                )
-            elif duplicate_course_ids:
-                st.error(
-                    "草案包含重複課程，未加入週課表："
-                    + "、".join(duplicate_course_ids)
-                )
-            else:
-                st.error("週課表無法保存；原有行程已保留。")
-        else:
+        if applied:
             for course in selected_draft_courses:
                 confirmed_key = (
                     selected_semester + "::" + str(course.get("offering_id", ""))
@@ -1051,35 +1160,20 @@ if st.session_state.get("planner_draft_created"):
                 )
             workspace_error = save_course_workspace(workspace, workspace_path)
             if workspace_error:
-                st.session_state.schedule_events = previous_schedule_events
-                rollback_error = (
-                    ""
-                    if save_schedule()
-                    else "週課表回復失敗，請檢查 schedule.json。"
-                )
-                st.error(
-                    "課表未完成儲存：" + workspace_error + " " + rollback_error
-                )
+                st.error("課表未能完整儲存：" + workspace_error)
             else:
-                st.session_state["planner_draft_rows"] = []
                 st.session_state["planner_draft_created"] = False
                 st.session_state["planner_plan_confirmed"] = True
                 st.session_state["schedule_plan_notice"] = (
                     "課表已加入週課表與行事曆，也已加入已確定課程清單。"
                 )
-                st.session_state["planner_confirmation_notice"] = (
-                    st.session_state["schedule_plan_notice"]
-                )
-                st.rerun()
+                st.success(st.session_state["schedule_plan_notice"])
+        elif missing_times:
+            st.error("部分課程缺少有效上課時間，未加入：" + "、".join(missing_times))
+        elif duplicate_ids:
+            st.error("草案包含重複課程，未加入：" + "、".join(duplicate_ids))
+        else:
+            st.error("週課表無法保存；原有行程已保留。")
 
-if st.button("重新開始 AI 規劃", key="planner_restart_chat"):
-    st.session_state["chat_history"] = []
-    st.session_state["planner_guided_profile"] = dict(profile)
-    st.session_state["planner_draft_rows"] = []
-    st.session_state["planner_ai_courses"] = []
-    st.session_state["planner_draft_created"] = False
-    st.session_state["planner_plan_confirmed"] = False
-    st.rerun()
-
-st.markdown("## 其他工作頁面")
-st.caption("請從左側選單開啟「週課表與行事曆」或「課程筆記與待辦」。")
+with st.expander("我的週課表與偏好時段", expanded=False):
+    show_week_calendar(term_courses, selected_semester, curriculum_data)

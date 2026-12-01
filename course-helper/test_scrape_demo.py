@@ -155,29 +155,82 @@ class ScrapeDemoTests(unittest.TestCase):
         courses = [
             {"course_id": "CORE1", "department": "核心通識課程"},
             {"course_id": "GS1", "department": "通識教育中心"},
+            {"course_id": "GS2", "department": "通識教育中心"},
             {"course_id": "CS1", "department": "資訊工程學系"},
         ]
+        category_map = {
+            "GS1": ["通識選修-人文與思想", "通識選修-自然科學"],
+            "GS2": ["通識選修-自然科學"],
+        }
 
         general_courses = app.filter_course_scope(
             courses,
             "通識課程",
             "",
-            {"GS1": "藝術"},
+            category_map,
         )
-        art_courses = app.filter_course_scope(
+        humanities_courses = app.filter_course_scope(
             courses,
             "通識課程",
-            "藝術",
-            {"GS1": "藝術"},
+            "通識選修-人文與思想",
+            category_map,
+        )
+        science_courses = app.filter_course_scope(
+            courses,
+            "通識課程",
+            "通識選修-自然科學",
+            category_map,
         )
 
         self.assertEqual(
             [course["course_id"] for course in general_courses],
-            ["CORE1", "GS1"],
+            ["CORE1", "GS1", "GS2"],
         )
-        self.assertEqual([course["course_id"] for course in art_courses], ["GS1"])
-        self.assertEqual(app.course_type_label(courses[0]), "核心通識")
-        self.assertEqual(app.course_type_label(courses[1]), "一般通識")
+        self.assertEqual(
+            [course["course_id"] for course in humanities_courses],
+            ["GS1"],
+        )
+        self.assertEqual(
+            [course["course_id"] for course in science_courses],
+            ["GS1", "GS2"],
+        )
+        self.assertEqual(app.course_type_label(courses[0]), "核心必修")
+        self.assertEqual(app.course_type_label(courses[1]), "通識選修")
+
+    def test_general_education_categories_include_type_and_field(self):
+        category_map = app.get_course_categories({
+            "general_education_categories": [
+                {
+                    "course_type": "CC",
+                    "name": "自然科學",
+                    "course_ids": ["CC1001-*"],
+                },
+                {
+                    "course_type": "GS",
+                    "name": "人文與思想",
+                    "course_ids": ["GS2064-*", "GS2161-*"],
+                },
+                {
+                    "course_type": "GS",
+                    "name": "自然科學",
+                    "course_ids": ["GS2161-*"],
+                },
+            ],
+        })
+
+        self.assertEqual(category_map["CC1001-*"], ["核心必修-自然科學"])
+        self.assertEqual(category_map["GS2064-*"], ["通識選修-人文與思想"])
+        self.assertEqual(
+            category_map["GS2161-*"],
+            ["通識選修-人文與思想", "通識選修-自然科學"],
+        )
+        self.assertEqual(
+            app.general_education_category_label(
+                {"course_id": "GS2161-*", "department": "通識教育中心"},
+                category_map,
+            ),
+            "通識選修-人文與思想、通識選修-自然科學",
+        )
 
     def test_schedule_course_filter_allows_blank_class_and_unlimited_courses(self):
         courses = [
@@ -247,16 +300,19 @@ class ScrapeDemoTests(unittest.TestCase):
         compared = app.compare_courses(
             courses,
             ["A", "B"],
-            {"GE1": "人文藝術"},
+            {"GE1": ["通識選修-人文與思想"]},
         )
 
-        self.assertEqual(compared[0]["general_education_category"], "人文藝術")
+        self.assertEqual(
+            compared[0]["general_education_category"],
+            "通識選修-人文與思想",
+        )
         self.assertEqual(compared[1]["general_education_category"], "未分類")
         self.assertEqual(compared[0]["teacher_gmail"], "teacher@gmail.com")
         self.assertEqual(compared[1]["teacher_gmail"], "")
 
     def test_default_scrape_does_not_include_1152(self):
-        self.assertEqual(len(scrape_demo.DEFAULT_DEMO_QUERIES), 13)
+        self.assertEqual(len(scrape_demo.DEFAULT_DEMO_QUERIES), 16)
         self.assertEqual(
             {semester for semester, department in scrape_demo.DEFAULT_DEMO_QUERIES},
             {"1151"},
@@ -267,6 +323,9 @@ class ScrapeDemoTests(unittest.TestCase):
         )
         self.assertIn("資訊工程學系", scrape_demo.DEFAULT_DEPARTMENTS)
         self.assertIn("電機工程學系", scrape_demo.DEFAULT_DEPARTMENTS)
+        self.assertIn("哲學研究所碩士班", scrape_demo.DEFAULT_DEPARTMENTS)
+        self.assertIn("歷史研究所碩士班", scrape_demo.DEFAULT_DEPARTMENTS)
+        self.assertIn("藝術學研究所碩士班", scrape_demo.DEFAULT_DEPARTMENTS)
 
     def test_week_calendar_uses_one_hour_rows(self):
         slots = app.hourly_time_slots()
@@ -406,6 +465,93 @@ class ScrapeDemoTests(unittest.TestCase):
         )
         self.assertEqual(len(all_courses), 4)
 
+    def test_curriculum_groups_limit_recommendations_and_keep_official_general_education(self):
+        courses = [
+            {
+                "offering_id": "1151-1",
+                "course_id": "PD1101-*",
+                "course_name": "哲學概論",
+                "credits": 3,
+            },
+            {
+                "offering_id": "1151-2",
+                "course_id": "PD2203-*",
+                "course_name": "哲思方法",
+                "credits": 3,
+            },
+            {
+                "offering_id": "1151-3",
+                "course_id": "HI4910-*",
+                "course_name": "公眾史學的理論與實作",
+                "credits": 3,
+            },
+            {
+                "offering_id": "1151-4",
+                "course_id": "GE1",
+                "course_name": "通識課程",
+                "credits": 3,
+            },
+        ]
+        curriculum = {
+            "required_course_ids": [],
+            "elective_course_ids": [],
+            "unresolved_course_ids": ["HI4910", "IL4910"],
+            "course_groups": [
+                {"name": "基礎課程", "course_ids": ["PD1101"]},
+                {"name": "哲學思維與經典詮釋", "course_ids": ["PD2203"]},
+                {"name": "知識傳統與歷史應用", "course_ids": ["HI4910"]},
+            ],
+        }
+
+        schedules, missing = app.recommend_schedules(
+            courses,
+            curriculum,
+            [],
+            6,
+            6,
+            1,
+            [],
+            {"GE1": ["通識選修-人文與思想"]},
+            selected_course_group_names=["哲學思維與經典詮釋"],
+        )
+
+        self.assertEqual(missing, [])
+        recommended_ids = {
+            course["course_id"] for course in schedules[0]["courses"]
+        }
+        self.assertEqual(recommended_ids, {"PD2203-*", "GE1"})
+
+    def test_course_map_ids_match_any_offering_section(self):
+        self.assertTrue(app.course_id_matches("PD1101-*", "PD1101"))
+        self.assertTrue(app.course_id_matches("PD1101-A", "PD1101"))
+        self.assertFalse(app.course_id_matches("PD11010-*", "PD1101"))
+
+    def test_curriculum_filter_excludes_unlisted_and_unresolved_courses(self):
+        courses = [
+            {"course_id": "PD2203-*"},
+            {"course_id": "PD6009-*"},
+            {"course_id": "HI4910-*"},
+            {"course_id": "GE1"},
+        ]
+        curriculum = {
+            "course_groups": [
+                {"name": "哲學思維與經典詮釋", "course_ids": ["PD2203"]},
+                {"name": "知識傳統與歷史應用", "course_ids": ["HI4910"]},
+            ],
+            "unresolved_course_ids": ["HI4910", "IL4910"],
+        }
+
+        filtered = app.courses_for_curriculum_recommendation(
+            courses,
+            curriculum,
+            {"GE1": ["通識選修-人文與思想"]},
+        )
+
+        self.assertEqual(
+            [course["course_id"] for course in filtered],
+            ["PD2203-*", "GE1"],
+        )
+
     def test_recommendations_include_verified_requirements_and_report_missing_ids(self):
         courses = [
             {
@@ -441,6 +587,50 @@ class ScrapeDemoTests(unittest.TestCase):
         self.assertIn("CS1001", [
             course["course_id"] for course in schedules[0]["courses"]
         ])
+
+
+    def test_curriculum_groups_only_include_the_selected_grade(self):
+        curriculum = {
+            "grade": "大二",
+            "course_groups": [
+                {"name": "大一", "grade": "大一", "course_ids": ["CL1003"]},
+                {"name": "大二", "grade": "大二", "course_ids": ["CL2008"]},
+                {"name": "大三", "grade": "大三", "course_ids": ["CL4004"]},
+            ],
+        }
+        courses = [
+            {"offering_id": "1152-1", "course_id": "CL1003-*", "credits": 2},
+            {"offering_id": "1152-2", "course_id": "CL2008-*", "credits": 2},
+            {"offering_id": "1152-3", "course_id": "CL4004-*", "credits": 2},
+        ]
+
+        applicable_groups = app.applicable_course_groups(curriculum)
+        filtered_courses = app.courses_for_curriculum_recommendation(
+            courses,
+            curriculum,
+            {},
+        )
+        schedules, missing = app.recommend_schedules(
+            courses,
+            curriculum,
+            [],
+            2,
+            2,
+            1,
+            [],
+            {},
+        )
+
+        self.assertEqual([group["name"] for group in applicable_groups], ["大二"])
+        self.assertEqual(
+            [course["course_id"] for course in filtered_courses],
+            ["CL2008-*"],
+        )
+        self.assertEqual(missing, [])
+        self.assertEqual(
+            [course["course_id"] for course in schedules[0]["courses"]],
+            ["CL2008-*"],
+        )
 
 
 if __name__ == "__main__":

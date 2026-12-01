@@ -19,6 +19,51 @@ class SessionState(dict):
 
 
 class GuidedPlannerTests(unittest.TestCase):
+    def test_schedule_plan_week_grid_groups_courses_by_day_and_hour(self):
+        courses = [
+            {
+                "offering_id": "EE101-A",
+                "course_name": "電路學",
+                "meeting_times": [
+                    {"day": "一", "start": "08:30", "end": "10:20"}
+                ],
+            },
+            {
+                "offering_id": "EE102-A",
+                "course_name": "電子學",
+                "meeting_times": [
+                    {"day": "一", "start": "08:00", "end": "09:50"}
+                ],
+            },
+            {
+                "offering_id": "EE103-A",
+                "course_name": "時間未提供",
+                "meeting_times": [],
+            },
+        ]
+
+        rows, time_slots, cell_courses, unscheduled = (
+            app.schedule_plan_week_grid(courses)
+        )
+
+        self.assertEqual(rows[0]["時間"], "08:00")
+        self.assertIn("電路學", rows[0]["星期一"])
+        self.assertIn("電子學", rows[0]["星期一"])
+        self.assertEqual(
+            [course["offering_id"] for course in cell_courses[(8 * 60, "一")]],
+            ["EE101-A", "EE102-A"],
+        )
+        self.assertEqual(time_slots[0], 8 * 60)
+        nine_am_row = next(row for row in rows if row["時間"] == "09:00")
+        self.assertIn("電路學", nine_am_row["星期一"])
+        self.assertIn("電子學", nine_am_row["星期一"])
+        ten_am_row = next(row for row in rows if row["時間"] == "10:00")
+        self.assertIn("電路學", ten_am_row["星期一"])
+        self.assertEqual(
+            [course["offering_id"] for course in unscheduled],
+            ["EE103-A"],
+        )
+
     def test_questions_are_asked_one_at_a_time_and_answers_are_validated(self):
         profile = {
             "completed_courses": "未提供",
@@ -60,6 +105,43 @@ class GuidedPlannerTests(unittest.TestCase):
             app.next_guided_planning_question(profile)[0],
             "unavailable_times",
         )
+        self.assertIn(
+            "格式",
+            app.record_guided_planning_answer(
+                profile,
+                "unavailable_times",
+                "平日早上",
+            ),
+        )
+        self.assertEqual(
+            app.record_guided_planning_answer(
+                profile,
+                "unavailable_times",
+                "星期一 08:00-10:00",
+            ),
+            "",
+        )
+        self.assertEqual(
+            app.parse_unavailable_time_blocks(profile["unavailable_times"]),
+            [{"day": "一", "start": "08:00", "end": "10:00"}],
+        )
+        self.assertEqual(
+            app.record_guided_planning_answer(
+                profile,
+                "interests",
+                "沒有偏好",
+            ),
+            "",
+        )
+        self.assertEqual(
+            app.next_guided_planning_question(profile)[0],
+            "workload",
+        )
+        self.assertEqual(
+            app.record_guided_planning_answer(profile, "workload", "中等"),
+            "",
+        )
+        self.assertIsNone(app.next_guided_planning_question(profile))
 
     def test_generate_schedule_draft_accepts_only_real_offerings(self):
         course = {
@@ -82,18 +164,29 @@ class GuidedPlannerTests(unittest.TestCase):
         ):
             client = client_factory.return_value.__enter__.return_value
             client.models.generate_content.return_value = SimpleNamespace(
-                text=json.dumps({"offering_ids": ["EE101-A"]})
+                text=json.dumps({
+                    "required_course_ids": ["EE101"],
+                    "offering_ids": ["EE101-A"],
+                })
             )
-            selected, error = app.generate_schedule_draft(
-                {"maximum_credits": 6},
+            selected, error, required_ids = app.generate_schedule_draft(
+                {
+                    "maximum_credits": 6,
+                    "unavailable_times": "沒有限制",
+                },
                 [course],
             )
-        self.assertEqual((selected, error), (["EE101-A"], ""))
+        self.assertEqual(
+            (selected, error, required_ids),
+            (["EE101-A"], "", ["EE101"]),
+        )
         request = client.models.generate_content.call_args.kwargs
         config = request["config"]
         self.assertEqual(config.response_mime_type, "application/json")
         self.assertIn("114 學年度及之後", request["contents"])
         self.assertIn("113 學年度以前", request["contents"])
+        self.assertIn("必須納入", request["contents"])
+        self.assertIn("目標學分", request["contents"])
 
         with (
             patch.object(app, "st", fake_streamlit),
@@ -101,11 +194,18 @@ class GuidedPlannerTests(unittest.TestCase):
         ):
             client = client_factory.return_value.__enter__.return_value
             client.models.generate_content.return_value = SimpleNamespace(
-                text=json.dumps({"offering_ids": ["NOT-A-REAL-COURSE"]})
+                text=json.dumps({
+                    "required_course_ids": [],
+                    "offering_ids": ["NOT-A-REAL-COURSE"],
+                })
             )
-            selected, error = app.generate_schedule_draft({}, [course])
+            selected, error, required_ids = app.generate_schedule_draft(
+                {"unavailable_times": "沒有限制"},
+                [course],
+            )
         self.assertEqual(selected, [])
-        self.assertIn("不符合本學期開課資料", error)
+        self.assertEqual(required_ids, [])
+        self.assertIn("本學期開課資料", error)
 
     def test_generate_schedule_draft_keeps_overlapping_offerings(self):
         courses = [
@@ -140,14 +240,152 @@ class GuidedPlannerTests(unittest.TestCase):
             client = client_factory.return_value.__enter__.return_value
             client.models.generate_content.return_value = SimpleNamespace(
                 text=json.dumps({
+                    "required_course_ids": [],
                     "offering_ids": ["EE101-A", "EE102-A"],
                 })
             )
-            selected, error = app.generate_schedule_draft({}, courses)
+            selected, error, required_ids = app.generate_schedule_draft(
+                {"unavailable_times": "沒有限制"},
+                courses,
+            )
 
         self.assertEqual(selected, ["EE101-A", "EE102-A"])
         self.assertEqual(error, "")
+        self.assertEqual(required_ids, [])
         self.assertTrue(app.schedule_plan_conflicts(courses))
+
+    def test_schedule_draft_enforces_requirements_completed_courses_and_time_limits(self):
+        courses = [
+            {
+                "offering_id": "EE101-A",
+                "course_id": "EE101",
+                "course_name": "電路學",
+                "credits": 3,
+                "meeting_times": [
+                    {"day": "二", "start": "10:00", "end": "11:50"}
+                ],
+            },
+            {
+                "offering_id": "EE102-A",
+                "course_id": "EE102",
+                "course_name": "電子學",
+                "credits": 3,
+                "meeting_times": [
+                    {"day": "二", "start": "13:00", "end": "14:50"}
+                ],
+            },
+            {
+                "offering_id": "EE103-A",
+                "course_id": "EE103",
+                "course_name": "不方便的課",
+                "credits": 3,
+                "meeting_times": [
+                    {"day": "一", "start": "09:00", "end": "10:50"}
+                ],
+            },
+        ]
+        profile = {
+            "completed_courses": "EE102、已修過電子學",
+            "department_requirements": "EE101",
+            "verified_required_course_ids": ["EE101"],
+            "target_credits": 3,
+            "maximum_credits": 6,
+            "unavailable_times": "星期一 08:00-12:00",
+        }
+        eligible = app.courses_for_schedule_constraints(profile, courses)
+        self.assertEqual(
+            [course["offering_id"] for course in eligible],
+            ["EE101-A"],
+        )
+        self.assertEqual(
+            app.required_course_ids_from_profile(profile),
+            ["EE101"],
+        )
+
+    def test_schedule_draft_rejects_missing_required_course(self):
+        courses = [
+            {
+                "offering_id": "EE101-A",
+                "course_id": "EE101",
+                "course_name": "必修課",
+                "credits": 3,
+                "meeting_times": [
+                    {"day": "二", "start": "10:00", "end": "11:50"}
+                ],
+            },
+            {
+                "offering_id": "EE102-A",
+                "course_id": "EE102",
+                "course_name": "其他課程",
+                "credits": 3,
+                "meeting_times": [
+                    {"day": "三", "start": "10:00", "end": "11:50"}
+                ],
+            },
+        ]
+        fake_streamlit = SimpleNamespace(
+            secrets={"GEMINI_API_KEY": "test-key"}
+        )
+        with (
+            patch.object(app, "st", fake_streamlit),
+            patch("google.genai.Client") as client_factory,
+        ):
+            client = client_factory.return_value.__enter__.return_value
+            client.models.generate_content.return_value = SimpleNamespace(
+                text=json.dumps({
+                    "required_course_ids": ["EE101"],
+                    "offering_ids": ["EE102-A"],
+                })
+            )
+            selected, error, required_ids = app.generate_schedule_draft(
+                {
+                    "target_credits": 3,
+                    "maximum_credits": 6,
+                    "unavailable_times": "沒有限制",
+                },
+                courses,
+            )
+
+        self.assertEqual(selected, [])
+        self.assertIn("漏掉應修課程 EE101", error)
+        self.assertEqual(required_ids, [])
+
+    def test_schedule_draft_rejects_a_plan_below_target_credits(self):
+        course = {
+            "offering_id": "EE101-A",
+            "course_id": "EE101",
+            "course_name": "電路學",
+            "credits": 3,
+            "meeting_times": [
+                {"day": "二", "start": "10:00", "end": "11:50"}
+            ],
+        }
+        fake_streamlit = SimpleNamespace(
+            secrets={"GEMINI_API_KEY": "test-key"}
+        )
+        with (
+            patch.object(app, "st", fake_streamlit),
+            patch("google.genai.Client") as client_factory,
+        ):
+            client = client_factory.return_value.__enter__.return_value
+            client.models.generate_content.return_value = SimpleNamespace(
+                text=json.dumps({
+                    "required_course_ids": [],
+                    "offering_ids": ["EE101-A"],
+                })
+            )
+            selected, error, required_ids = app.generate_schedule_draft(
+                {
+                    "target_credits": 6,
+                    "maximum_credits": 9,
+                    "unavailable_times": "沒有限制",
+                },
+                [course],
+            )
+
+        self.assertEqual(selected, [])
+        self.assertIn("低於你設定的目標 6 學分", error)
+        self.assertEqual(required_ids, [])
 
     def test_schedule_conflicts_and_confirmation_preserve_existing_events(self):
         course = {
