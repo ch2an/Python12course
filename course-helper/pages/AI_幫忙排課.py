@@ -9,6 +9,7 @@ from app import (
     apply_schedule_plan,
     courses_for_recommendation,
     courses_for_semester,
+    course_category_labels,
     departments_for_selection,
     find_curriculum,
     format_course_restrictions,
@@ -406,13 +407,11 @@ if not any(
         "但不會用來篩選課程。"
     )
 
-available_categories = sorted(
-    set(
-        category_map.get(course.get("course_id"), "")
-        for course in recommendation_courses
-        if category_map.get(course.get("course_id"), "")
-    )
-)
+available_categories = sorted({
+    category
+    for course in recommendation_courses
+    for category in course_category_labels(course, category_map)
+})
 selected_categories = []
 if available_categories:
     selected_categories = st.multiselect(
@@ -478,16 +477,24 @@ if schedules:
                     and course_id
                     in curriculum_record.get("required_course_ids", [])
                 )
-                course_category = category_map.get(course_id, "")
+                course_categories = course_category_labels(
+                    recommended_course,
+                    category_map,
+                )
                 replacement_options = []
                 for candidate in recommendation_courses:
                     if is_required and candidate.get("course_id") != course_id:
                         continue
                     if (
                         not is_required
-                        and course_category
-                        and category_map.get(candidate.get("course_id"), "")
-                        != course_category
+                        and course_categories
+                        and not any(
+                            category in course_categories
+                            for category in course_category_labels(
+                                candidate,
+                                category_map,
+                            )
+                        )
                     ):
                         continue
                     replacement_options.append(candidate)

@@ -65,6 +65,8 @@ def load_curriculum(file_path):
         for index, category in enumerate(data.get("general_education_categories", [])):
             if not isinstance(category, dict):
                 return {}, file_path + " 的第 " + str(index + 1) + " 筆通識分類應為 JSON 物件"
+            if category.get("course_type") not in ["CC", "GS"]:
+                return {}, file_path + " 的第 " + str(index + 1) + " 筆通識分類 course_type 應為 CC 或 GS"
             course_ids = category.get("course_ids", [])
             if not isinstance(course_ids, list) or not all(isinstance(value, str) for value in course_ids):
                 return {}, file_path + " 的通識分類 course_ids 應為字串陣列"
@@ -140,12 +142,18 @@ def departments_for_selection(courses):
 
 
 def course_type_label(course):
-    """分辨系所課程、核心通識和一般通識。"""
+    """依官方課號或開課單位分辨核心必修、通識選修和系所課程。"""
+    course_id = str(course.get("course_id", ""))
+    if course_id.startswith("CC"):
+        return "核心必修"
+    if course_id.startswith("GS"):
+        return "通識選修"
+
     department = course.get("department")
     if department == "核心通識課程":
-        return "核心通識"
+        return "核心必修"
     if department == "通識教育中心":
-        return "一般通識"
+        return "通識選修"
     return "系所課程"
 
 
@@ -153,7 +161,8 @@ def general_education_category_label(course, category_map):
     """只對通識課程顯示分類；系所課程使用破折號。"""
     if course_type_label(course) == "系所課程":
         return "—"
-    return category_map.get(course.get("course_id"), "未分類")
+    categories = category_map.get(course.get("course_id"), [])
+    return "、".join(categories) if categories else "未分類"
 
 
 def filter_course_scope(courses, course_scope, selected_category, category_map):
@@ -165,7 +174,13 @@ def filter_course_scope(courses, course_scope, selected_category, category_map):
             continue
         if course_scope == "通識課程" and course_type == "系所課程":
             continue
-        if selected_category and category_map.get(course.get("course_id")) != selected_category:
+        if (
+            selected_category
+            and selected_category not in category_map.get(
+                course.get("course_id"),
+                [],
+            )
+        ):
             continue
         result.append(course)
     return result
@@ -203,13 +218,28 @@ def find_curriculum(curriculum_data, department, grade, semester):
 
 
 def get_course_categories(curriculum_data):
-    """建立課號到官方通識類別的對照表。"""
+    """建立課號到官方通識類型與領域的對照表。"""
     categories = {}
     for category in curriculum_data.get("general_education_categories", []):
         category_name = category.get("name", "")
+        course_type = category.get("course_type")
+        if course_type == "CC":
+            type_label = "核心必修"
+        elif course_type == "GS":
+            type_label = "通識選修"
+        else:
+            continue
+        category_label = type_label + "-" + category_name
         for course_id in category.get("course_ids", []):
-            categories[course_id] = category_name
+            course_categories = categories.setdefault(course_id, [])
+            if category_label not in course_categories:
+                course_categories.append(category_label)
     return categories
+
+
+def course_category_labels(course, category_map):
+    """取得課程對應的所有官方通識分類。"""
+    return category_map.get(course.get("course_id"), [])
 
 
 def course_interest_score(course, interests):
@@ -309,7 +339,10 @@ def recommend_schedules(
     for course in courses:
         if course.get("offering_id") in required_offering_ids:
             continue
-        if selected_categories and category_map.get(course.get("course_id")) not in selected_categories:
+        course_categories = course_category_labels(course, category_map)
+        if selected_categories and not any(
+            category in selected_categories for category in course_categories
+        ):
             continue
         candidates.append(course)
 
@@ -907,7 +940,7 @@ def show_week_calendar(courses, semester, curriculum_data=None):
             selected_department = st.selectbox(
                 "系級－系所",
                 [""] + departments,
-                format_func=lambda value: value or "全部系所（含核心通識）",
+                format_func=lambda value: value or "全部系所（含核心必修）",
                 key="schedule_filter_department",
             )
         with selector_columns[1]:
@@ -1496,8 +1529,8 @@ def course_search_page():
     term_departments = departments_for_selection(term_courses)
     general_education_units = []
     for unit, label in [
-        ("核心通識課程", "核心通識"),
-        ("通識教育中心", "一般通識"),
+        ("核心通識課程", "核心必修"),
+        ("通識教育中心", "通識選修"),
     ]:
         if any(course.get("department") == unit for course in term_courses):
             general_education_units.append(label)
@@ -1520,19 +1553,19 @@ def course_search_page():
         "課程範圍",
         ["全部課程", "系所課程", "通識課程"],
     )
-    available_general_categories = sorted(set(
-        category_map.get(course.get("course_id"), "")
+    available_general_categories = sorted({
+        category
         for course in term_courses
         if course_type_label(course) != "系所課程"
-        and category_map.get(course.get("course_id"), "")
-    ))
+        for category in course_category_labels(course, category_map)
+    })
     selected_general_category = st.sidebar.selectbox(
-        "通識類型",
+        "通識分類（類型－領域）",
         [""] + available_general_categories,
-        format_func=lambda value: value or "全部通識類型",
+        format_func=lambda value: value or "全部通識分類",
     )
     if not available_general_categories:
-        st.sidebar.caption("目前沒有已核對的通識類型資料，課程會標示「未分類」。")
+        st.sidebar.caption("目前沒有已核對的通識分類資料，課程會標示「未分類」。")
     required_options = st.sidebar.multiselect("必選修", ["必修", "選修"])
     credit_options = sorted(set(course.get("credits") for course in term_courses if isinstance(course.get("credits"), int)))
     selected_credits = st.sidebar.multiselect("學分", credit_options)
@@ -1571,7 +1604,7 @@ def course_search_page():
             "課號": course.get("course_id", "未提供"),
             "課名": course.get("course_name", "未提供"),
             "課程類型": course_type_label(course),
-            "通識類型": general_education_category_label(course, category_map),
+            "通識分類": general_education_category_label(course, category_map),
             "教師": course.get("teacher", "未提供"),
             "選課限制": format_course_restrictions(course),
             "老師 Gmail": verified_teacher_gmail(course) or "未提供",
@@ -1623,7 +1656,7 @@ def course_search_page():
         st.write("教師：" + str(selected_course.get("teacher", "未提供")))
         st.write("課程類型：" + course_type_label(selected_course))
         st.write(
-            "通識類型："
+            "通識分類："
             + general_education_category_label(selected_course, category_map)
         )
         st.write("必選修：" + format_required(selected_course.get("is_required")))
@@ -1664,7 +1697,7 @@ def course_search_page():
             st.write("選課限制：" + format_course_restrictions(course))
             show_teacher_gmail(course.get("teacher_gmail", ""))
             st.write("課程類型：" + str(course["course_type"]))
-            st.write("通識類型：" + str(course["general_education_category"]))
+            st.write("通識分類：" + str(course["general_education_category"]))
             st.write("必選修：" + format_required(course["is_required"]))
             st.write("學分：" + str(course["credits"]))
             st.write("上課時間：" + format_course_time(course))

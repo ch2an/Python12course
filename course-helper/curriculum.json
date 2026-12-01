@@ -1,4 +1,206 @@
 {
   "department_curricula": [],
-  "general_education_categories": []
+  "general_education_categories": [
+    {
+      "course_type": "GS",
+      "name": "人文與思想",
+      "course_ids": [
+        "GS2064-*",
+        "GS2137-*",
+        "GS2152-*",
+        "GS2153-*",
+        "GS2156-*",
+        "GS2161-*",
+        "GS2247-*",
+        "GS2250-*",
+        "GS2456-*",
+        "GS2522-*",
+        "GS2603-*",
+        "GS4511-*",
+        "GS4512-*"
+      ],
+      "sources": [
+        {
+          "name": "中央大學官方選課系統－通識課程查詢",
+          "url": "https://cis.ncu.edu.tw/Course/main/query/byGeneral",
+          "checked_at": "2026-12-01"
+        }
+      ]
+    },
+    {
+      "course_type": "GS",
+      "name": "自然科學",
+      "course_ids": [
+        "GS2161-*",
+        "GS4110-*",
+        "GS4413-*",
+        "GS4452-*",
+        "GS4511-*",
+        "GS4512-*"
+      ],
+      "sources": [
+        {
+          "name": "中央大學官方選課系統－通識課程查詢",
+          "url": "https://cis.ncu.edu.tw/Course/main/query/byGeneral",
+          "checked_at": "2026-12-01"
+        }
+      ]
+    },
+    {
+      "course_type": "GS",
+      "name": "應用科學",
+      "course_ids": [
+        "GS2161-*",
+        "GS4457-*",
+        "GS4502-A",
+        "GS4502-B",
+        "GS4511-*",
+        "GS4512-*",
+        "GS4514-*",
+        "GS4518-*",
+        "GS4519-A",
+        "GS4519-B",
+        "GS4519-C",
+        "GS4521-*",
+        "GS4524-*",
+        "GS4538-*",
+        "GS4715-*",
+        "GS4719-A",
+        "GS4719-B",
+        "GS9802-*"
+      ],
+      "sources": [
+        {
+          "name": "中央大學官方選課系統－通識課程查詢",
+          "url": "https://cis.ncu.edu.tw/Course/main/query/byGeneral",
+          "checked_at": "2026-12-01"
+        }
+      ]
+    },
+    {
+      "course_type": "GS",
+      "name": "社會思潮與現象",
+      "course_ids": [
+        "GS2161-*",
+        "GS3024-*",
+        "GS3061-*",
+        "GS3071-*",
+        "GS3073-A",
+        "GS3073-B",
+        "GS3074-*",
+        "GS3077-*",
+        "GS3081-*",
+        "GS3082-*",
+        "GS3083-*",
+        "GS3084-*",
+        "GS3090-*",
+        "GS3096-*",
+        "GS3098-*",
+        "GS3099-*",
+        "GS3102-*",
+        "GS3125-*",
+        "GS3126-*",
+        "GS3150-*",
+        "GS3225-*",
+        "GS3340-*",
+        "GS3509-*",
+        "GS3510-*",
+        "GS3552-*",
+        "GS3639-*",
+        "GS3713-*",
+        "GS3902-*",
+        "GS3905-*",
+        "GS3906-*",
+        "GS3907-*",
+        "GS3908-*",
+        "GS4505-*",
+        "GS4511-*",
+        "GS4512-*",
+        "GS4525-*"
+      ],
+      "sources": [
+        {
+          "name": "中央大學官方選課系統－通識課程查詢",
+          "url": "https://cis.ncu.edu.tw/Course/main/query/byGeneral",
+          "checked_at": "2026-12-01"
+        }
+      ]
+    },
+    {
+      "course_type": "CC",
+      "name": "人文與思想",
+      "course_ids": [
+        "CC0130-*",
+        "CC0136-*",
+        "CC0137-*",
+        "CC0138-*",
+        "CC0141-*"
+      ],
+      "sources": [
+        {
+          "name": "中央大學官方選課系統－通識課程查詢",
+          "url": "https://cis.ncu.edu.tw/Course/main/query/byGeneral",
+          "checked_at": "2026-12-01"
+        }
+      ]
+    },
+    {
+      "course_type": "CC",
+      "name": "自然科學",
+      "course_ids": [
+        "CC0201-*",
+        "CC0203-*",
+        "CC0204-*",
+        "CC0217-*",
+        "CC0219-*"
+      ],
+      "sources": [
+        {
+          "name": "中央大學官方選課系統－通識課程查詢",
+          "url": "https://cis.ncu.edu.tw/Course/main/query/byGeneral",
+          "checked_at": "2026-12-01"
+        }
+      ]
+    },
+    {
+      "course_type": "CC",
+      "name": "應用科學",
+      "course_ids": [
+        "CC0301-*",
+        "CC0310-*",
+        "CC0314-*",
+        "CC0325-*",
+        "CC0326-*",
+        "CC0329-*"
+      ],
+      "sources": [
+        {
+          "name": "中央大學官方選課系統－通識課程查詢",
+          "url": "https://cis.ncu.edu.tw/Course/main/query/byGeneral",
+          "checked_at": "2026-12-01"
+        }
+      ]
+    },
+    {
+      "course_type": "CC",
+      "name": "社會思潮與現象",
+      "course_ids": [
+        "CC0414-*",
+        "CC0415-*",
+        "CC0416-*",
+        "CC0417-*",
+        "CC0418-*",
+        "CC0425-*",
+        "CC0426-*",
+        "CC0427-*"
+      ],
+      "sources": [
+        {
+          "name": "中央大學官方選課系統－通識課程查詢",
+          "url": "https://cis.ncu.edu.tw/Course/main/query/byGeneral",
+          "checked_at": "2026-12-01"
+        }
+      ]
+    }
+  ]
 }

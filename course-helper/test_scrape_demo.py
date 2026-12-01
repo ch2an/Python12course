@@ -155,29 +155,82 @@ class ScrapeDemoTests(unittest.TestCase):
         courses = [
             {"course_id": "CORE1", "department": "核心通識課程"},
             {"course_id": "GS1", "department": "通識教育中心"},
+            {"course_id": "GS2", "department": "通識教育中心"},
             {"course_id": "CS1", "department": "資訊工程學系"},
         ]
+        category_map = {
+            "GS1": ["通識選修-人文與思想", "通識選修-自然科學"],
+            "GS2": ["通識選修-自然科學"],
+        }
 
         general_courses = app.filter_course_scope(
             courses,
             "通識課程",
             "",
-            {"GS1": "藝術"},
+            category_map,
         )
-        art_courses = app.filter_course_scope(
+        humanities_courses = app.filter_course_scope(
             courses,
             "通識課程",
-            "藝術",
-            {"GS1": "藝術"},
+            "通識選修-人文與思想",
+            category_map,
+        )
+        science_courses = app.filter_course_scope(
+            courses,
+            "通識課程",
+            "通識選修-自然科學",
+            category_map,
         )
 
         self.assertEqual(
             [course["course_id"] for course in general_courses],
-            ["CORE1", "GS1"],
+            ["CORE1", "GS1", "GS2"],
         )
-        self.assertEqual([course["course_id"] for course in art_courses], ["GS1"])
-        self.assertEqual(app.course_type_label(courses[0]), "核心通識")
-        self.assertEqual(app.course_type_label(courses[1]), "一般通識")
+        self.assertEqual(
+            [course["course_id"] for course in humanities_courses],
+            ["GS1"],
+        )
+        self.assertEqual(
+            [course["course_id"] for course in science_courses],
+            ["GS1", "GS2"],
+        )
+        self.assertEqual(app.course_type_label(courses[0]), "核心必修")
+        self.assertEqual(app.course_type_label(courses[1]), "通識選修")
+
+    def test_general_education_categories_include_type_and_field(self):
+        category_map = app.get_course_categories({
+            "general_education_categories": [
+                {
+                    "course_type": "CC",
+                    "name": "自然科學",
+                    "course_ids": ["CC1001-*"],
+                },
+                {
+                    "course_type": "GS",
+                    "name": "人文與思想",
+                    "course_ids": ["GS2064-*", "GS2161-*"],
+                },
+                {
+                    "course_type": "GS",
+                    "name": "自然科學",
+                    "course_ids": ["GS2161-*"],
+                },
+            ],
+        })
+
+        self.assertEqual(category_map["CC1001-*"], ["核心必修-自然科學"])
+        self.assertEqual(category_map["GS2064-*"], ["通識選修-人文與思想"])
+        self.assertEqual(
+            category_map["GS2161-*"],
+            ["通識選修-人文與思想", "通識選修-自然科學"],
+        )
+        self.assertEqual(
+            app.general_education_category_label(
+                {"course_id": "GS2161-*", "department": "通識教育中心"},
+                category_map,
+            ),
+            "通識選修-人文與思想、通識選修-自然科學",
+        )
 
     def test_schedule_course_filter_allows_blank_class_and_unlimited_courses(self):
         courses = [
@@ -247,10 +300,13 @@ class ScrapeDemoTests(unittest.TestCase):
         compared = app.compare_courses(
             courses,
             ["A", "B"],
-            {"GE1": "人文藝術"},
+            {"GE1": ["通識選修-人文與思想"]},
         )
 
-        self.assertEqual(compared[0]["general_education_category"], "人文藝術")
+        self.assertEqual(
+            compared[0]["general_education_category"],
+            "通識選修-人文與思想",
+        )
         self.assertEqual(compared[1]["general_education_category"], "未分類")
         self.assertEqual(compared[0]["teacher_gmail"], "teacher@gmail.com")
         self.assertEqual(compared[1]["teacher_gmail"], "")

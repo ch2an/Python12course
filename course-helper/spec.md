@@ -213,7 +213,7 @@ API 金鑰以本機 `.streamlit/secrets.toml` 設定，不提交該檔案或任�
 
 ### `curriculum.json` 格式
 
-最外層是 JSON 物件，包含 `department_curricula` 和 `general_education_categories` 兩個陣列。每筆系級資料需提供 `department`、`grade`、`semester`、`required_course_ids`、`elective_course_ids` 和可追溯的 `sources`；課程識別碼必須能對應本學期開課資料。通識分類需提供官方類別名稱、對應的 `course_ids` 及來源。未有官方分類資料時維持空陣列，介面顯示「未分類」。
+最外層是 JSON 物件，包含 `department_curricula` 和 `general_education_categories` 兩個陣列。每筆系級資料需提供 `department`、`grade`、`semester`、`required_course_ids`、`elective_course_ids` 和可追溯的 `sources`；課程識別碼必須能對應本學期開課資料。通識分類需提供 `course_type`（`CC` 核心必修或 `GS` 通識選修）、官方領域名稱、對應的 `course_ids` 及來源；同一課號可出現在多個領域分類中，介面會顯示所有符合的類型與領域，例如「通識選修-人文與思想」。未有官方分類資料時維持空陣列，介面顯示「未分類」。
 
 ```json
 {
@@ -235,8 +235,9 @@ API 金鑰以本機 `.streamlit/secrets.toml` 設定，不提交該檔案或任�
   ],
   "general_education_categories": [
     {
-      "name": "官方分類名稱",
-      "course_ids": ["CC0109-*"],
+      "course_type": "GS",
+      "name": "官方領域名稱",
+      "course_ids": ["GS0001-*"],
       "sources": [
         {
           "name": "官方通識分類頁",
