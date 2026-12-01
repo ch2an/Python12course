@@ -59,6 +59,31 @@ def load_curriculum(file_path):
                 values = record.get(field, [])
                 if not isinstance(values, list) or not all(isinstance(value, str) for value in values):
                     return {}, file_path + " 的系級課程欄位 " + field + " 應為字串陣列"
+            course_groups = record.get("course_groups", [])
+            if not isinstance(course_groups, list):
+                return {}, file_path + " 的系級課程欄位 course_groups 應為 JSON 陣列"
+            for group in course_groups:
+                if not isinstance(group, dict):
+                    return {}, file_path + " 的課程群組應為 JSON 物件"
+                if not isinstance(group.get("name"), str) or not group.get("name", "").strip():
+                    return {}, file_path + " 的課程群組都要有 name"
+                if "grade" in group and (
+                    not isinstance(group["grade"], str) or not group["grade"].strip()
+                ):
+                    return {}, file_path + " 的課程群組 grade 應為非空字串"
+                course_ids = group.get("course_ids", [])
+                if not isinstance(course_ids, list) or not all(isinstance(value, str) for value in course_ids):
+                    return {}, file_path + " 的課程群組 course_ids 應為字串陣列"
+            unresolved_ids = record.get("unresolved_course_ids", [])
+            if not isinstance(unresolved_ids, list) or not all(
+                isinstance(value, str) for value in unresolved_ids
+            ):
+                return {}, file_path + " 的系級課程欄位 unresolved_course_ids 應為字串陣列"
+            if "admission_year" in record and (
+                not isinstance(record["admission_year"], int)
+                or isinstance(record["admission_year"], bool)
+            ):
+                return {}, file_path + " 的 admission_year 應為整數"
             sources = record.get("sources", [])
             if not valid_sources(sources):
                 return {}, file_path + " 的每筆系級課程資料都要提供含名稱和網址的 sources"
@@ -298,6 +323,59 @@ def courses_for_recommendation(courses, department, curriculum_record):
     return result
 
 
+def course_id_matches(course_id, curriculum_course_id):
+    """讓沒有班別的課程地圖課號可對應任一開課班別。"""
+    course_id = str(course_id or "")
+    curriculum_course_id = str(curriculum_course_id or "")
+    if curriculum_course_id.endswith("-*"):
+        course_prefix = curriculum_course_id[:-2]
+        return course_id == course_prefix or course_id.startswith(course_prefix + "-")
+    if "-" not in curriculum_course_id:
+        return course_id == curriculum_course_id or course_id.startswith(
+            curriculum_course_id + "-"
+        )
+    return course_id == curriculum_course_id
+
+
+def applicable_course_groups(curriculum_record):
+    """只回傳未指定年級或符合目前年級的課程群組。"""
+    if not curriculum_record:
+        return []
+    grade = str(curriculum_record.get("grade", ""))
+    return [
+        group
+        for group in curriculum_record.get("course_groups", [])
+        if not group.get("grade") or str(group.get("grade")) == grade
+    ]
+
+
+def courses_for_curriculum_recommendation(courses, curriculum_record, category_map):
+    """限縮系級課程地圖推薦範圍，並保留已分類的通識課程。"""
+    if not curriculum_record or not curriculum_record.get("course_groups"):
+        return courses
+
+    eligible_course_ids = []
+    unresolved_course_ids = curriculum_record.get("unresolved_course_ids", [])
+    for group in applicable_course_groups(curriculum_record):
+        for course_id in group.get("course_ids", []):
+            if not any(
+                course_id_matches(course_id, unresolved_id)
+                for unresolved_id in unresolved_course_ids
+            ):
+                eligible_course_ids.append(course_id)
+
+    result = []
+    for course in courses:
+        group_match = any(
+            course_id_matches(course.get("course_id"), course_id)
+            for course_id in eligible_course_ids
+        )
+        category_match = bool(course_category_labels(course, category_map))
+        if group_match or category_match:
+            result.append(course)
+    return result
+
+
 def recommend_schedules(
     courses,
     curriculum_record,
@@ -309,22 +387,41 @@ def recommend_schedules(
     category_map,
     preferred_days=None,
     preferred_time_slots=None,
+    selected_course_group_names=None,
 ):
     """依系級、興趣、偏好上課日和學分條件建立多套課表草案。"""
     preferred_days = preferred_days or []
     preferred_time_slots = preferred_time_slots or []
+    selected_course_group_names = selected_course_group_names or []
     required_ids = []
     elective_ids = []
+    course_groups = []
+    unresolved_course_ids = []
     if curriculum_record:
         required_ids = curriculum_record.get("required_course_ids", [])
-        elective_ids = curriculum_record.get("elective_course_ids", [])
+        elective_ids = list(curriculum_record.get("elective_course_ids", []))
+        course_groups = applicable_course_groups(curriculum_record)
+        unresolved_course_ids = curriculum_record.get("unresolved_course_ids", [])
+
+    group_course_ids = []
+    for group in course_groups:
+        if selected_course_group_names and group.get("name") not in selected_course_group_names:
+            continue
+        for course_id in group.get("course_ids", []):
+            if not any(
+                course_id_matches(course_id, unresolved_id)
+                for unresolved_id in unresolved_course_ids
+            ):
+                group_course_ids.append(course_id)
+                if course_id not in elective_ids:
+                    elective_ids.append(course_id)
 
     required_courses = []
     missing_required = []
     for course_id in required_ids:
         found = False
         for course in courses:
-            if course.get("course_id") == course_id:
+            if course_id_matches(course.get("course_id"), course_id):
                 required_courses.append(course)
                 found = True
                 break
@@ -340,9 +437,15 @@ def recommend_schedules(
         if course.get("offering_id") in required_offering_ids:
             continue
         course_categories = course_category_labels(course, category_map)
+        group_match = any(
+            course_id_matches(course.get("course_id"), course_id)
+            for course_id in group_course_ids
+        )
+        if group_course_ids and not group_match and not course_categories:
+            continue
         if selected_categories and not any(
             category in selected_categories for category in course_categories
-        ):
+        ) and not group_match:
             continue
         candidates.append(course)
 
@@ -351,7 +454,10 @@ def recommend_schedules(
             -course_preferred_time_score(course, preferred_time_slots),
             -course_preferred_day_score(course, preferred_days),
             -course_interest_score(course, interests),
-            0 if course.get("course_id") in elective_ids else 1,
+            0 if any(
+                course_id_matches(course.get("course_id"), course_id)
+                for course_id in elective_ids
+            ) else 1,
             str(course.get("course_name", "")),
         )
     )
@@ -389,6 +495,8 @@ def recommend_schedules(
             used_course_ids.append(course_id)
             total_credits += credits
 
+        if not option_courses:
+            continue
         signature = tuple(sorted(used_course_ids))
         if signature in seen_schedules:
             continue

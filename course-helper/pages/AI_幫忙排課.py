@@ -7,8 +7,11 @@ import streamlit as st
 from app import (
     UNDERGRADUATE_YEAR_OPTIONS,
     apply_schedule_plan,
+    applicable_course_groups,
+    courses_for_curriculum_recommendation,
     courses_for_recommendation,
     courses_for_semester,
+    course_id_matches,
     course_category_labels,
     departments_for_selection,
     find_curriculum,
@@ -397,6 +400,66 @@ recommendation_courses = courses_for_recommendation(
     department,
     curriculum_record,
 )
+chat_recommendation_courses = courses_for_curriculum_recommendation(
+    recommendation_courses,
+    curriculum_record,
+    category_map,
+)
+selected_course_group_names = []
+if curriculum_record and curriculum_record.get("course_groups"):
+    course_group_options = {}
+    unavailable_course_groups = []
+    unresolved_course_ids = curriculum_record.get("unresolved_course_ids", [])
+    for group in applicable_course_groups(curriculum_record):
+        matching_course_ids = set()
+        for course in recommendation_courses:
+            if any(
+                course_id_matches(course.get("course_id"), unresolved_id)
+                for unresolved_id in unresolved_course_ids
+            ):
+                continue
+            if any(
+                course_id_matches(course.get("course_id"), course_id)
+                for course_id in group.get("course_ids", [])
+                if not any(
+                    course_id_matches(course_id, unresolved_id)
+                    for unresolved_id in unresolved_course_ids
+                )
+            ):
+                matching_course_ids.add(course.get("course_id"))
+        if matching_course_ids:
+            label = group["name"] + "（本學期 " + str(len(matching_course_ids)) + " 門）"
+            course_group_options[label] = group["name"]
+        else:
+            unavailable_course_groups.append(group["name"])
+
+    st.caption("選擇課程群組可優先推薦該群組課程；留空會納入所有有開課的群組。")
+    if course_group_options:
+        st.session_state["planner_course_groups"] = [
+            label
+            for label in st.session_state.get("planner_course_groups", [])
+            if label in course_group_options
+        ]
+        selected_group_labels = st.multiselect(
+            "優先推薦的系級課程群組",
+            list(course_group_options),
+            key="planner_course_groups",
+        )
+        selected_course_group_names = [
+            course_group_options[label] for label in selected_group_labels
+        ]
+    else:
+        st.session_state["planner_course_groups"] = []
+    if unavailable_course_groups:
+        st.info(
+            "本學期課程資料中沒有開課紀錄的群組："
+            + "、".join(unavailable_course_groups)
+        )
+    if unresolved_course_ids:
+        st.warning(
+            "以下課號在官方資料中有衝突，尚未核實，暫不納入推薦："
+            + "、".join(unresolved_course_ids)
+        )
 if not any(
     course.get("target_year")
     and course.get("target_year") != "未提供"
@@ -452,6 +515,7 @@ schedules, missing_required = recommend_schedules(
     category_map,
     preferred_days,
     preferred_time_slots,
+    selected_course_group_names=selected_course_group_names,
 )
 if missing_required:
     st.warning(
@@ -654,7 +718,7 @@ if question:
             answer, chat_error = chat_schedule(
                 profile,
                 question,
-                term_courses,
+                chat_recommendation_courses,
                 st.session_state.chat_history[:-1],
             )
         if chat_error:
