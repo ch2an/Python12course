@@ -1,4 +1,1653 @@
 {
-  "department_curricula": [],
-  "general_education_categories": []
+  "department_curricula": [
+    {
+      "department": "文學院學士班",
+      "grade": "大一",
+      "admission_year": 115,
+      "semester": "1151",
+      "required_course_ids": [],
+      "elective_course_ids": [],
+      "unresolved_course_ids": [
+        "HI4910",
+        "IL4910"
+      ],
+      "course_groups": [
+        {
+          "name": "基礎課程",
+          "type": "foundation",
+          "course_ids": [
+            "PD1101",
+            "HI1901",
+            "AR1001",
+            "IL1003",
+            "IL1002"
+          ]
+        },
+        {
+          "name": "哲學思維與經典詮釋",
+          "type": "major_track",
+          "course_ids": [
+            "PD2203",
+            "PD2304",
+            "PD2202",
+            "PD4401",
+            "PD4402",
+            "PD4406",
+            "PD4360",
+            "IL4102",
+            "PD4150",
+            "PD4151",
+            "IL4101",
+            "PD4153",
+            "PD4101"
+          ]
+        },
+        {
+          "name": "知識傳統與歷史應用",
+          "type": "major_track",
+          "course_ids": [
+            "HI2901",
+            "HI2902",
+            "HI2903",
+            "HI2904",
+            "PD2304",
+            "IL2201",
+            "IL2202",
+            "HI4904",
+            "HI4908",
+            "IL4201",
+            "HI4909",
+            "HI4910",
+            "IL4202"
+          ]
+        },
+        {
+          "name": "藝術與視覺文化",
+          "type": "major_track",
+          "course_ids": [
+            "AR2002",
+            "AR2004",
+            "AR2005",
+            "AR4004",
+            "AR4001",
+            "AR4002",
+            "AR4003",
+            "AR4005",
+            "AR4006",
+            "AR0028",
+            "AR4009",
+            "AR4010",
+            "AR4007",
+            "AR4008"
+          ]
+        },
+        {
+          "name": "影像與敘事",
+          "type": "major_track",
+          "course_ids": [
+            "IL2401",
+            "IL2402",
+            "IL2403",
+            "CL2068",
+            "FR2052",
+            "IL4401",
+            "IL4402",
+            "IL4403",
+            "IL4404",
+            "IL4405",
+            "IL4409",
+            "IL4406",
+            "IL4407",
+            "IL4410",
+            "IL4411"
+          ]
+        },
+        {
+          "name": "應用課程",
+          "type": "applied",
+          "course_ids": [
+            "PD4101",
+            "HI4909",
+            "IL4910",
+            "IL4202",
+            "AR4007",
+            "AR4008",
+            "IL4406",
+            "IL4407",
+            "IL4410",
+            "IL4411"
+          ]
+        }
+      ],
+      "sources": [
+        {
+          "name": "中央大學文學院學士班應修科目表（115學年度入學新生適用）",
+          "url": "https://pdc.adm.ncu.edu.tw/static/file/19/1019/img/419/518506883.pdf",
+          "checked_at": "2026-12-01"
+        },
+        {
+          "name": "中央大學新課程規劃系統－哲學研究所碩士班（1151）",
+          "url": "https://cis.ncu.edu.tw/Course/main/query/byKeywords?year=115&fall_spring=1&selectDept=1151%3A1-1204-0&keyword=&week=&day=&crs_lang_no=0&query=Search",
+          "checked_at": "2026-12-01"
+        },
+        {
+          "name": "中央大學新課程規劃系統－歷史研究所碩士班（1151）",
+          "url": "https://cis.ncu.edu.tw/Course/main/query/byKeywords?year=115&fall_spring=1&selectDept=1151%3A1-1205-0&keyword=&week=&day=&crs_lang_no=0&query=Search",
+          "checked_at": "2026-12-01"
+        },
+        {
+          "name": "中央大學新課程規劃系統－藝術學研究所碩士班（1151）",
+          "url": "https://cis.ncu.edu.tw/Course/main/query/byKeywords?year=115&fall_spring=1&selectDept=1151%3A1-1206-0&keyword=&week=&day=&crs_lang_no=0&query=Search",
+          "checked_at": "2026-12-01"
+        },
+        {
+          "name": "中央大學新課程規劃系統－文學院學士班（1151）",
+          "url": "https://cis.ncu.edu.tw/Course/main/query/byKeywords?year=115&fall_spring=1&selectDept=1151%3A1-1008-0&keyword=&week=&day=&crs_lang_no=0&query=Search",
+          "checked_at": "2026-12-01"
+        }
+      ]
+    },
+    {
+      "department": "中國文學系",
+      "grade": "大二",
+      "admission_year": 114,
+      "semester": "1152",
+      "required_course_ids": [],
+      "elective_course_ids": [],
+      "course_groups": [
+        {
+          "name": "大一課程地圖",
+          "grade": "大一",
+          "course_ids": [
+            "CL1003",
+            "CL1004",
+            "CL1005",
+            "CL1006",
+            "CL1025",
+            "CL1026"
+          ]
+        },
+        {
+          "name": "大二課程地圖",
+          "grade": "大二",
+          "course_ids": [
+            "CL2001",
+            "CL2002",
+            "CL2005",
+            "CL2006",
+            "CL2003",
+            "CL2004",
+            "CL2007",
+            "CL2008"
+          ]
+        },
+        {
+          "name": "大三課程地圖",
+          "grade": "大三",
+          "course_ids": [
+            "CL4003",
+            "CL4004",
+            "CL2090",
+            "CL3161"
+          ]
+        },
+        {
+          "name": "大四課程地圖",
+          "grade": "大四",
+          "course_ids": [
+            "CL4104",
+            "CL3160"
+          ]
+        }
+      ],
+      "sources": [
+        {
+          "name": "中央大學中國文學系應修科目表（114學年度入學新生適用）",
+          "url": "https://www.chinese.ncu.edu.tw/xhr/archive/download?file=68affc81367376255ca0734a",
+          "checked_at": "2026-12-01"
+        },
+        {
+          "name": "中央大學新課程規劃系統－中國文學系（1152）",
+          "url": "https://cis.ncu.edu.tw/Course/main/query/byKeywords?year=115&fall_spring=2&selectDept=1152%3A1-1001-0&keyword=&week=&day=&crs_lang_no=0&query=Search",
+          "checked_at": "2026-12-01",
+          "note": "核對官方查詢結果第 1、2 頁；目前大二課程地圖中僅查得 CL2008-* 開課"
+        }
+      ]
+    },
+    {
+      "department": "法國語文學系",
+      "grade": "大三",
+      "admission_year": 113,
+      "semester": "1152",
+      "required_course_ids": [],
+      "elective_course_ids": [],
+      "course_groups": [
+        {
+          "name": "大一課程地圖",
+          "grade": "大一",
+          "course_ids": [
+            "FR1019",
+            "FR1020",
+            "FR1033",
+            "FR1034",
+            "FR1023",
+            "FR1024",
+            "FR1039",
+            "FR1040"
+          ]
+        },
+        {
+          "name": "大二課程地圖",
+          "grade": "大二",
+          "course_ids": [
+            "FR2029",
+            "FR2030",
+            "FR2031",
+            "FR2032",
+            "FR2043",
+            "FR2044",
+            "FR2035",
+            "FR2039",
+            "FR2036"
+          ]
+        },
+        {
+          "name": "大三課程地圖",
+          "grade": "大三",
+          "course_ids": [
+            "FR2040",
+            "FR3047",
+            "FR3048",
+            "FR3041",
+            "FR3042",
+            "FR3043",
+            "FR3044"
+          ]
+        }
+      ],
+      "sources": [
+        {
+          "name": "中央大學法國語文學系應修科目表（113學年度入學新生適用）",
+          "url": "https://pdc.adm.ncu.edu.tw/static/file/19/1019/img/237/599459486.pdf",
+          "checked_at": "2026-12-01"
+        },
+        {
+          "name": "中央大學新課程規劃系統－法國語文學系（1152）",
+          "url": "https://cis.ncu.edu.tw/Course/main/query/byKeywords?year=115&fall_spring=2&selectDept=1152%3A1-1003-0&keyword=&week=&day=&crs_lang_no=0&query=Search",
+          "checked_at": "2026-12-01",
+          "note": "大三課程地圖查得 FR2040、FR3042、FR3044、FR3047、FR3048 共 8 個開課班別；未查得 FR3041、FR3043 開課"
+        }
+      ]
+    },
+    {
+      "department": "企業管理學系",
+      "grade": "大二",
+      "admission_year": 114,
+      "semester": "1152",
+      "required_course_ids": [],
+      "elective_course_ids": [],
+      "course_groups": [
+        {
+          "name": "院訂必修",
+          "grade": "大一",
+          "course_ids": [
+            "MT1011",
+            "MT1012",
+            "MT1021",
+            "MT1031",
+            "MT1032",
+            "MT1051"
+          ]
+        },
+        {
+          "name": "院訂必修",
+          "grade": "大二",
+          "course_ids": [
+            "MT2041",
+            "MT2042"
+          ]
+        },
+        {
+          "name": "系訂必修",
+          "grade": "大一",
+          "course_ids": [
+            "MA1005",
+            "MA1006",
+            "BA1003"
+          ]
+        },
+        {
+          "name": "系訂必修",
+          "grade": "大二",
+          "course_ids": [
+            "BA2000",
+            "BA2030",
+            "BA2004",
+            "BA2015",
+            "BA2014"
+          ]
+        },
+        {
+          "name": "系訂必修",
+          "grade": "大三",
+          "course_ids": [
+            "BA3005",
+            "BA3004",
+            "BA3001",
+            "BA3000",
+            "BA2016",
+            "BA3003"
+          ]
+        },
+        {
+          "name": "系訂必修",
+          "grade": "大四",
+          "course_ids": [
+            "BA4000",
+            "BA4086"
+          ]
+        }
+      ],
+      "sources": [
+        {
+          "name": "中央大學企業管理學系應修科目表（114學年度入學新生適用）",
+          "url": "https://ba.mgt.ncu.edu.tw/upfile/course/2/2025/202508141210444450964.pdf",
+          "checked_at": "2026-12-01"
+        },
+        {
+          "name": "中央大學新課程規劃系統－課程代碼查詢（1152）",
+          "url": "https://cis.ncu.edu.tw/Course/main/query/byKeywords?year=115&fall_spring=2&selectDept=&keyword=BA2014&week=&day=&crs_lang_no=0&query=Search",
+          "checked_at": "2026-12-01",
+          "note": "大二課程地圖查得 BA2014-A、BA2014-B 兩班開課"
+        },
+        {
+          "name": "中央大學新課程規劃系統－課程代碼查詢（1152）",
+          "url": "https://cis.ncu.edu.tw/Course/main/query/byKeywords?year=115&fall_spring=2&selectDept=&keyword=MT2042&week=&day=&crs_lang_no=0&query=Search",
+          "checked_at": "2026-12-01",
+          "note": "大二課程地圖查得 MT2042-A、B、E、F、G 共 5 班開課；官方標示 Whole Year"
+        }
+      ]
+    },
+    {
+      "department": "英美語文學系",
+      "grade": "大一",
+      "admission_year": 115,
+      "semester": "1152",
+      "required_course_ids": [],
+      "elective_course_ids": [],
+      "course_groups": [
+        {
+          "name": "系訂必修（語言訓練）",
+          "grade": "大一",
+          "course_ids": [
+            "EL1060",
+            "EL1064",
+            "EL1204"
+          ]
+        },
+        {
+          "name": "系訂必修（語言訓練）",
+          "grade": "大二",
+          "course_ids": [
+            "EL2078",
+            "EL2076"
+          ]
+        },
+        {
+          "name": "系訂必修（語言訓練）",
+          "grade": "大三",
+          "course_ids": [
+            "EL4201"
+          ]
+        },
+        {
+          "name": "系訂必修（語言訓練）",
+          "grade": "大四",
+          "course_ids": [
+            "EL4202"
+          ]
+        },
+        {
+          "name": "系訂必修（專業學科）",
+          "grade": "大一",
+          "course_ids": [
+            "EL1201",
+            "EL1202",
+            "EL1203"
+          ]
+        },
+        {
+          "name": "系訂必修（專業學科）",
+          "grade": "大二",
+          "course_ids": [
+            "EL2005"
+          ]
+        },
+        {
+          "name": "系訂必修（專業學科）",
+          "grade": "大三",
+          "course_ids": [
+            "EL3201",
+            "EL3203"
+          ]
+        },
+        {
+          "name": "系訂必修（專業學科）",
+          "grade": "大四",
+          "course_ids": [
+            "EL3202",
+            "EL3204"
+          ]
+        }
+      ],
+      "sources": [
+        {
+          "name": "中央大學英美語文學系應修科目表（115學年度入學新生適用）",
+          "url": "https://english.ncu.edu.tw/wp-content/uploads/2026/08/115%E5%AD%B8%E5%B9%B4%E5%BA%A6%E8%8B%B1%E6%96%87%E7%B3%BB%E6%87%89%E4%BF%AE%E7%A7%91%E7%9B%AE%E8%A1%A8.pdf",
+          "checked_at": "2026-12-01"
+        },
+        {
+          "name": "中央大學新課程規劃系統－英美語文學系（1152）",
+          "url": "https://cis.ncu.edu.tw/Course/main/query/byKeywords?year=115&fall_spring=2&selectDept=1152%3A1-1002-0&keyword=&week=&day=&crs_lang_no=0&query=Search",
+          "checked_at": "2026-12-01",
+          "note": "大一課程地圖查得 EL1203-* 及 EL1204-A、B、C 共 4 班開課"
+        }
+      ]
+    },
+    {
+      "department": "資訊管理學系",
+      "grade": "大一",
+      "admission_year": 115,
+      "semester": "1152",
+      "required_course_ids": [],
+      "elective_course_ids": [],
+      "course_groups": [
+        {
+          "name": "院訂必修",
+          "grade": "大一",
+          "course_ids": [
+            "MT1031",
+            "MT1021",
+            "MT1032"
+          ]
+        },
+        {
+          "name": "院訂必修",
+          "grade": "大二",
+          "course_ids": [
+            "MT2041",
+            "MT1011",
+            "MT2042",
+            "MT1012"
+          ]
+        },
+        {
+          "name": "系訂必修",
+          "grade": "大一",
+          "course_ids": [
+            "MA1005",
+            "IM1001",
+            "IM1023",
+            "IM1018"
+          ]
+        },
+        {
+          "name": "系訂必修",
+          "grade": "大二",
+          "course_ids": [
+            "IM2046",
+            "IM2011",
+            "IM2002",
+            "IM3061"
+          ]
+        },
+        {
+          "name": "系訂必修",
+          "grade": "大三",
+          "course_ids": [
+            "IM3050",
+            "IM3069",
+            "IM3003",
+            "IM3070",
+            "IM3078",
+            "IM2037",
+            "IM3031",
+            "IM3028"
+          ]
+        },
+        {
+          "name": "系訂必修",
+          "grade": "大四",
+          "course_ids": [
+            "IM4001",
+            "IM4048"
+          ]
+        },
+        {
+          "name": "必選課",
+          "grade": "大一",
+          "course_ids": [
+            "IM1013",
+            "MA1006"
+          ]
+        },
+        {
+          "name": "必選課",
+          "grade": "大三",
+          "course_ids": [
+            "IM3029"
+          ]
+        }
+      ],
+      "sources": [
+        {
+          "name": "國立中央大學資訊管理學系學士班修課規定（115學年度入學新生適用）",
+          "url": "https://im.mgt.ncu.edu.tw/download/course/rules/115%E5%AD%B8%E5%B9%B4%E6%87%89%E4%BF%AE%E7%A7%91%E7%9B%AE%E8%A1%A8.pdf",
+          "checked_at": "2026-12-01"
+        },
+        {
+          "name": "中央大學新課程規劃系統－課程代碼查詢（1152）",
+          "url": "https://cis.ncu.edu.tw/Course/main/query/byKeywords?year=115&fall_spring=2&selectDept=&keyword=MT1032&week=&day=&crs_lang_no=0&query=Search",
+          "checked_at": "2026-12-01",
+          "note": "大一課程地圖查得 MT1032-A、E、F、G 共 4 班開課；官方標示 Whole Year"
+        },
+        {
+          "name": "中央大學新課程規劃系統－課程代碼查詢（1152）",
+          "url": "https://cis.ncu.edu.tw/Course/main/query/byKeywords?year=115&fall_spring=2&selectDept=&keyword=IM1023&week=&day=&crs_lang_no=0&query=Search",
+          "checked_at": "2026-12-01",
+          "note": "大一課程地圖查得 IM1023-A、B 兩班開課；官方課程資訊列有 IM1013 先修條件"
+        },
+        {
+          "name": "中央大學新課程規劃系統－課程代碼查詢（1152）",
+          "url": "https://cis.ncu.edu.tw/Course/main/query/byKeywords?year=115&fall_spring=2&selectDept=&keyword=IM1018&week=&day=&crs_lang_no=0&query=Search",
+          "checked_at": "2026-12-01",
+          "note": "大一課程地圖查得 IM1018-* 開課"
+        },
+        {
+          "name": "中央大學新課程規劃系統－課程代碼查詢（1152）",
+          "url": "https://cis.ncu.edu.tw/Course/main/query/byKeywords?year=115&fall_spring=2&selectDept=&keyword=MA1006&week=&day=&crs_lang_no=0&query=Search",
+          "checked_at": "2026-12-01",
+          "note": "必選課 MA1006-A、B、C、D 共 4 班開課"
+        },
+        {
+          "name": "中央大學新課程規劃系統－課程代碼查詢（1152）",
+          "url": "https://cis.ncu.edu.tw/Course/main/query/byKeywords?year=115&fall_spring=2&selectDept=&keyword=IM1013&week=&day=&crs_lang_no=0&query=Search",
+          "checked_at": "2026-12-01",
+          "note": "IM1013 列於系上必選課，但官方 1152 課程查詢未找到開課資料，未加入當學期開課清單"
+        }
+      ]
+    }
+,
+{
+
+      "department": "財務金融學系",
+
+      "grade": "大一",
+
+      "admission_year": 115,
+
+      "semester": "1152",
+
+      "required_course_ids": [],
+
+      "elective_course_ids": [],
+
+      "course_groups": [
+
+        {
+
+          "name": "院訂必修",
+
+          "grade": "大一",
+
+          "course_ids": [
+
+            "MT1011",
+
+            "MT1012",
+
+            "MT1021",
+
+            "MT1031",
+
+            "MT1032",
+
+            "MT1051"
+
+          ]
+
+        },
+
+        {
+
+          "name": "院訂必修",
+
+          "grade": "大二",
+
+          "course_ids": [
+
+            "MT2041",
+
+            "MT2042"
+
+          ]
+
+        },
+
+        {
+
+          "name": "系訂必修",
+
+          "grade": "大一",
+
+          "course_ids": [
+
+            "MA1005",
+
+            "MA1006",
+
+            "FM1011"
+
+          ]
+
+        },
+
+        {
+
+          "name": "系訂必修",
+
+          "grade": "大二",
+
+          "course_ids": [
+
+            "FM2031",
+
+            "FM2032",
+
+            "FM2003",
+
+            "FM2004"
+
+          ]
+
+        },
+
+        {
+
+          "name": "系訂必修",
+
+          "grade": "大三",
+
+          "course_ids": [
+
+            "FM3017",
+
+            "FM3002",
+
+            "FM4001",
+
+            "FM3036"
+
+          ]
+
+        },
+
+        {
+
+          "name": "系訂必修",
+
+          "grade": "大四",
+
+          "course_ids": [
+
+            "FM3001"
+
+          ]
+
+        }
+
+      ],
+
+      "sources": [
+
+        {
+
+          "name": "中央大學管理學院官方網站（財金系115學年度修業規定）",
+
+          "url": "https://www.mgt.ncu.edu.tw/zh-TW",
+
+          "checked_at": "2026-12-01",
+
+          "note": "課程地圖依使用者提供的財金系大學部修業規定PDF核對；目前未取得該PDF的公開直接網址。"
+
+        },
+
+        {
+
+          "name": "中央大學新課程規劃系統－課程代碼查詢（1152）",
+
+          "url": "https://cis.ncu.edu.tw/Course/main/query/byKeywords?year=115&fall_spring=2&selectDept=&keyword=MT1012&week=&day=&crs_lang_no=0&query=Search",
+
+          "checked_at": "2026-12-01",
+
+          "note": "查得 MT1012-A、E、F、G 共 4 班，官方標示 Whole Year、Required。"
+
+        },
+
+        {
+
+          "name": "中央大學新課程規劃系統－課程代碼查詢（1152）",
+
+          "url": "https://cis.ncu.edu.tw/Course/main/query/byKeywords?year=115&fall_spring=2&selectDept=&keyword=FM1011&week=&day=&crs_lang_no=0&query=Search",
+
+          "checked_at": "2026-12-01",
+
+          "note": "查得 FM1011-* 1 班，官方標示 Semester、Required、Preselected。"
+
+        },
+
+        {
+
+          "name": "中央大學新課程規劃系統－課程代碼查詢（1152）",
+
+          "url": "https://cis.ncu.edu.tw/Course/main/query/byKeywords?year=115&fall_spring=2&selectDept=&keyword=MT1032&week=&day=&crs_lang_no=0&query=Search",
+
+          "checked_at": "2026-12-01",
+
+          "note": "查得 MT1032-A、E、F、G 共 4 班，官方標示 Whole Year。"
+
+        },
+
+        {
+
+          "name": "中央大學新課程規劃系統－課程代碼查詢（1152）",
+
+          "url": "https://cis.ncu.edu.tw/Course/main/query/byKeywords?year=115&fall_spring=2&selectDept=&keyword=MA1006&week=&day=&crs_lang_no=0&query=Search",
+
+          "checked_at": "2026-12-01",
+
+          "note": "查得 MA1006-A、B、C、D 共 4 班。"
+
+        }
+
+      ]
+
+    },
+{
+
+      "department": "經濟學系",
+
+      "grade": "大一",
+
+      "admission_year": 115,
+
+      "semester": "1152",
+
+      "required_course_ids": [],
+
+      "elective_course_ids": [],
+
+      "course_groups": [
+
+        {
+
+          "name": "院訂必修",
+
+          "grade": "大一",
+
+          "course_ids": [
+
+            "MT1011",
+
+            "MT1012",
+
+            "MT1021",
+
+            "MT1031",
+
+            "MT1032",
+
+            "MT1051"
+
+          ]
+
+        },
+
+        {
+
+          "name": "院訂必修",
+
+          "grade": "大二",
+
+          "course_ids": [
+
+            "MT2041",
+
+            "MT2042"
+
+          ]
+
+        },
+
+        {
+
+          "name": "系訂必修",
+
+          "grade": "大一",
+
+          "course_ids": [
+
+            "MA1005",
+
+            "MA1006"
+
+          ]
+
+        },
+
+        {
+
+          "name": "系訂必修",
+
+          "grade": "大二",
+
+          "course_ids": [
+
+            "EC2003",
+
+            "EC2004",
+
+            "EC2005",
+
+            "EC2006"
+
+          ]
+
+        },
+
+        {
+
+          "name": "系訂必修－六科選三",
+
+          "grade": "大三",
+
+          "course_ids": [
+
+            "EC3077",
+
+            "EC2054",
+
+            "EC3112",
+
+            "EC3079",
+
+            "EC3117",
+
+            "EC3018"
+
+          ]
+
+        },
+
+        {
+
+          "name": "系訂必修",
+
+          "grade": "大三",
+
+          "course_ids": [
+
+            "EC3072",
+
+            "EC3071"
+
+          ]
+
+        },
+
+        {
+
+          "name": "系訂必修",
+
+          "grade": "大四",
+
+          "course_ids": [
+
+            "EC4018"
+
+          ]
+
+        }
+
+      ],
+
+      "sources": [
+
+        {
+
+          "name": "中央大學管理學院經濟學系應修科目表（115學年度入學新生適用）",
+
+          "url": "https://pdc.adm.ncu.edu.tw/static/file/19/1019/img/419/538172646.pdf",
+
+          "checked_at": "2026-12-01"
+
+        },
+
+        {
+
+          "name": "中央大學新課程規劃系統－課程代碼查詢（1152）",
+
+          "url": "https://cis.ncu.edu.tw/Course/main/query/byKeywords?year=115&fall_spring=2&selectDept=&keyword=MT1012&week=&day=&crs_lang_no=0&query=Search",
+
+          "checked_at": "2026-12-01",
+
+          "note": "查得 MT1012-A、E、F、G 共 4 班，官方標示 Whole Year、Required。"
+
+        },
+
+        {
+
+          "name": "中央大學新課程規劃系統－課程代碼查詢（1152）",
+
+          "url": "https://cis.ncu.edu.tw/Course/main/query/byKeywords?year=115&fall_spring=2&selectDept=&keyword=MT1032&week=&day=&crs_lang_no=0&query=Search",
+
+          "checked_at": "2026-12-01",
+
+          "note": "查得 MT1032-A、E、F、G 共 4 班，官方標示 Whole Year。"
+
+        },
+
+        {
+
+          "name": "中央大學新課程規劃系統－課程代碼查詢（1152）",
+
+          "url": "https://cis.ncu.edu.tw/Course/main/query/byKeywords?year=115&fall_spring=2&selectDept=&keyword=MA1006&week=&day=&crs_lang_no=0&query=Search",
+
+          "checked_at": "2026-12-01",
+
+          "note": "查得 MA1006-A、B、C、D 共 4 班。"
+
+        }
+
+      ]
+
+    },
+{
+
+      "department": "客家語文暨社會科學學系",
+
+      "grade": "大一",
+
+      "admission_year": 115,
+
+      "semester": "1152",
+
+      "required_course_ids": [],
+
+      "elective_course_ids": [],
+
+      "course_groups": [
+
+        {
+
+          "name": "系訂必修",
+
+          "grade": "大一",
+
+          "course_ids": [
+
+            "HK1001",
+
+            "HK1002",
+
+            "HK1005",
+
+            "HK1006",
+
+            "HK1009",
+
+            "HK1010",
+
+            "HK1015"
+
+          ]
+
+        },
+
+        {
+
+          "name": "系訂必修",
+
+          "grade": "大二",
+
+          "course_ids": [
+
+            "HK2001",
+
+            "HK2002"
+
+          ]
+
+        },
+
+        {
+
+          "name": "系訂必修",
+
+          "grade": "大四",
+
+          "course_ids": [
+
+            "HK4021"
+
+          ]
+
+        },
+
+        {
+
+          "name": "組訂必修（客家語文及傳播組）",
+
+          "grade": "大二",
+
+          "course_ids": [
+
+            "HK2025",
+
+            "HK2027",
+
+            "HK2031",
+
+            "HK2024",
+
+            "HK2045"
+
+          ]
+
+        },
+
+        {
+
+          "name": "跨組必修（客家語文及傳播組）",
+
+          "grade": "大二",
+
+          "course_ids": [
+
+            "HK2035",
+
+            "HK2039",
+
+            "HK2033"
+
+          ]
+
+        },
+
+        {
+
+          "name": "組訂必修（客家社會及政策組）",
+
+          "grade": "大二",
+
+          "course_ids": [
+
+            "HK2035",
+
+            "HK2039",
+
+            "HK2033"
+
+          ]
+
+        },
+
+        {
+
+          "name": "組訂必修（客家社會及政策組）",
+
+          "grade": "大三",
+
+          "course_ids": [
+
+            "HK3037",
+
+            "HK3029"
+
+          ]
+
+        },
+
+        {
+
+          "name": "跨組必修（客家社會及政策組）",
+
+          "grade": "大二",
+
+          "course_ids": [
+
+            "HK2025",
+
+            "HK2027",
+
+            "HK2031",
+
+            "HK2024",
+
+            "HK2045"
+
+          ]
+
+        }
+
+      ],
+
+      "sources": [
+
+        {
+
+          "name": "客家語文及傳播組應修科目表（115學年度入學新生適用）",
+
+          "url": "https://ncu.edu.tw/hakkadepartment/uploads/course/tw/115%E7%B4%9A_(%E5%AD%B8)%E8%AA%9E%E5%82%B3%E7%B5%84_%E6%87%89%E4%BF%AE%E7%A7%91%E7%9B%AE%E8%A1%A8.pdf",
+
+          "checked_at": "2026-12-01"
+
+        },
+
+        {
+
+          "name": "客家社會及政策組應修科目表（115學年度入學新生適用）",
+
+          "url": "https://ncu.edu.tw/hakkadepartment/uploads/course/tw/115%E7%B4%9A_(%E5%AD%B8)%E7%A4%BE%E6%94%BF%E7%B5%84_%E6%87%89%E4%BF%AE%E7%A7%91%E7%9B%AE%E8%A1%A8.pdf",
+
+          "checked_at": "2026-12-01",
+
+          "note": "依使用者確認採用此網址實際指向的PDF；網址檔名及內容為社政組課表。"
+
+        },
+
+        {
+
+          "name": "中央大學新課程規劃系統－課程代碼查詢（1152）",
+
+          "url": "https://cis.ncu.edu.tw/Course/main/query/byKeywords?year=115&fall_spring=2&selectDept=&keyword=HK1002&week=&day=&crs_lang_no=0&query=Search",
+
+          "checked_at": "2026-12-01",
+
+          "note": "查得 HK1002-A、B 共 2 班；官方標示 Whole Year、Required、Preselected。"
+
+        },
+
+        {
+
+          "name": "中央大學新課程規劃系統－課程代碼查詢（1152）",
+
+          "url": "https://cis.ncu.edu.tw/Course/main/query/byKeywords?year=115&fall_spring=2&selectDept=&keyword=HK1006&week=&day=&crs_lang_no=0&query=Search",
+
+          "checked_at": "2026-12-01",
+
+          "note": "查得 HK1006-* 1 班；官方標示 Whole Year、Required、Preselected。"
+
+        },
+
+        {
+
+          "name": "中央大學新課程規劃系統－課程代碼查詢（1152）",
+
+          "url": "https://cis.ncu.edu.tw/Course/main/query/byKeywords?year=115&fall_spring=2&selectDept=&keyword=HK1010&week=&day=&crs_lang_no=0&query=Search",
+
+          "checked_at": "2026-12-01",
+
+          "note": "查得 HK1010-* 1 班；官方標示 Whole Year、Required、Preselected。"
+
+        },
+
+        {
+
+          "name": "中央大學新課程規劃系統－課程代碼查詢（1152）",
+
+          "url": "https://cis.ncu.edu.tw/Course/main/query/byKeywords?year=115&fall_spring=2&selectDept=&keyword=HK1015&week=&day=&crs_lang_no=0&query=Search",
+
+          "checked_at": "2026-12-01",
+
+          "note": "查得 HK1015-* 1 班；官方標示 Semester、Required、Preselected。"
+
+        }
+
+      ]
+
+    },
+{
+
+      "department": "法律與政府學系",
+
+      "grade": "大一",
+
+      "admission_year": 115,
+
+      "semester": "1152",
+
+      "required_course_ids": [],
+
+      "elective_course_ids": [],
+
+      "course_groups": [
+
+        {
+
+          "name": "系訂必修",
+
+          "grade": "大一",
+
+          "course_ids": [
+
+            "LG1001",
+
+            "LG1002",
+
+            "LG1003",
+
+            "LG1004",
+
+            "LG1005",
+
+            "LG1006",
+
+            "LG1007",
+
+            "LG1008",
+
+            "LG1009",
+
+            "LG1010",
+
+            "LG1011"
+
+          ]
+
+        },
+
+        {
+
+          "name": "系訂必修",
+
+          "grade": "大二",
+
+          "course_ids": [
+
+            "LG2001",
+
+            "LG2002",
+
+            "LG2003",
+
+            "LG2004",
+
+            "LG2005",
+
+            "LG2006",
+
+            "LG2007",
+
+            "LG2008",
+
+            "LG2009",
+
+            "LG2010"
+
+          ]
+
+        },
+
+        {
+
+          "name": "系訂必修",
+
+          "grade": "大三",
+
+          "course_ids": [
+
+            "LG3001",
+
+            "LG3002",
+
+            "LG3003",
+
+            "LG3004",
+
+            "LG3005",
+
+            "LG3006",
+
+            "LG3007",
+
+            "LG3008",
+
+            "LG3009",
+
+            "LG3010"
+
+          ]
+
+        },
+
+        {
+
+          "name": "系訂必修",
+
+          "grade": "大四",
+
+          "course_ids": [
+
+            "LG4001"
+
+          ]
+
+        },
+
+        {
+
+          "name": "系選修",
+
+          "course_ids": [
+
+            "LG0017"
+
+          ]
+
+        }
+
+      ],
+
+      "sources": [
+
+        {
+
+          "name": "中央大學法律與政府學系應修科目表（115學年度入學新生適用）",
+
+          "url": "https://www.lawgov.ncu.edu.tw/static/file/2/1002/img/812164845.pdf",
+
+          "checked_at": "2026-12-01"
+
+        },
+
+        {
+
+          "name": "中央大學新課程規劃系統－課程代碼查詢（1152）",
+
+          "url": "https://cis.ncu.edu.tw/Course/main/query/byKeywords?year=115&fall_spring=2&selectDept=&keyword=LG1002&week=&day=&crs_lang_no=0&query=Search",
+
+          "checked_at": "2026-12-01",
+
+          "note": "查得 LG1002-* 1 班；官方標示 Semester、Required、Code Card:Optional、Preselected。"
+
+        },
+
+        {
+
+          "name": "中央大學新課程規劃系統－課程代碼查詢（1152）",
+
+          "url": "https://cis.ncu.edu.tw/Course/main/query/byKeywords?year=115&fall_spring=2&selectDept=&keyword=LG1004&week=&day=&crs_lang_no=0&query=Search",
+
+          "checked_at": "2026-12-01",
+
+          "note": "查得 LG1004-* 1 班；官方標示 Semester、Required、Code Card:Optional、Preselected。"
+
+        },
+
+        {
+
+          "name": "中央大學新課程規劃系統－課程代碼查詢（1152）",
+
+          "url": "https://cis.ncu.edu.tw/Course/main/query/byKeywords?year=115&fall_spring=2&selectDept=&keyword=LG1006&week=&day=&crs_lang_no=0&query=Search",
+
+          "checked_at": "2026-12-01",
+
+          "note": "查得 LG1006-* 1 班；官方標示 Semester、Required、Code Card:Optional、Preselected。"
+
+        },
+
+        {
+
+          "name": "中央大學新課程規劃系統－課程代碼查詢（1152）",
+
+          "url": "https://cis.ncu.edu.tw/Course/main/query/byKeywords?year=115&fall_spring=2&selectDept=&keyword=LG1007&week=&day=&crs_lang_no=0&query=Search",
+
+          "checked_at": "2026-12-01",
+
+          "note": "查得 LG1007-* 1 班；官方標示 Semester、Required、Code Card:Optional、Preselected。"
+
+        },
+
+        {
+
+          "name": "中央大學新課程規劃系統－課程代碼查詢（1152）",
+
+          "url": "https://cis.ncu.edu.tw/Course/main/query/byKeywords?year=115&fall_spring=2&selectDept=&keyword=LG1009&week=&day=&crs_lang_no=0&query=Search",
+
+          "checked_at": "2026-12-01",
+
+          "note": "查得 LG1009-* 1 班；官方標示 Semester、Required、Code Card:Optional、Preselected。"
+
+        },
+
+        {
+
+          "name": "中央大學新課程規劃系統－課程代碼查詢（1152）",
+
+          "url": "https://cis.ncu.edu.tw/Course/main/query/byKeywords?year=115&fall_spring=2&selectDept=&keyword=LG1011&week=&day=&crs_lang_no=0&query=Search",
+
+          "checked_at": "2026-12-01",
+
+          "note": "查得 LG1011-* 1 班；官方標示 Semester、Required、Code Card:Optional、Preselected。"
+
+        }
+
+      ]
+
+    }
+  ],
+  "general_education_categories": [
+    {
+      "course_type": "GS",
+      "name": "人文與思想",
+      "course_ids": [
+        "GS2064-*",
+        "GS2137-*",
+        "GS2152-*",
+        "GS2153-*",
+        "GS2156-*",
+        "GS2161-*",
+        "GS2247-*",
+        "GS2250-*",
+        "GS2456-*",
+        "GS2522-*",
+        "GS2603-*",
+        "GS4511-*",
+        "GS4512-*"
+      ],
+      "sources": [
+        {
+          "name": "中央大學官方選課系統－通識課程查詢",
+          "url": "https://cis.ncu.edu.tw/Course/main/query/byGeneral",
+          "checked_at": "2026-12-01"
+        }
+      ]
+    },
+    {
+      "course_type": "GS",
+      "name": "自然科學",
+      "course_ids": [
+        "GS2161-*",
+        "GS4110-*",
+        "GS4413-*",
+        "GS4452-*",
+        "GS4511-*",
+        "GS4512-*"
+      ],
+      "sources": [
+        {
+          "name": "中央大學官方選課系統－通識課程查詢",
+          "url": "https://cis.ncu.edu.tw/Course/main/query/byGeneral",
+          "checked_at": "2026-12-01"
+        }
+      ]
+    },
+    {
+      "course_type": "GS",
+      "name": "應用科學",
+      "course_ids": [
+        "GS2161-*",
+        "GS4457-*",
+        "GS4502-A",
+        "GS4502-B",
+        "GS4511-*",
+        "GS4512-*",
+        "GS4514-*",
+        "GS4518-*",
+        "GS4519-A",
+        "GS4519-B",
+        "GS4519-C",
+        "GS4521-*",
+        "GS4524-*",
+        "GS4538-*",
+        "GS4715-*",
+        "GS4719-A",
+        "GS4719-B",
+        "GS9802-*"
+      ],
+      "sources": [
+        {
+          "name": "中央大學官方選課系統－通識課程查詢",
+          "url": "https://cis.ncu.edu.tw/Course/main/query/byGeneral",
+          "checked_at": "2026-12-01"
+        }
+      ]
+    },
+    {
+      "course_type": "GS",
+      "name": "社會思潮與現象",
+      "course_ids": [
+        "GS2161-*",
+        "GS3024-*",
+        "GS3061-*",
+        "GS3071-*",
+        "GS3073-A",
+        "GS3073-B",
+        "GS3074-*",
+        "GS3077-*",
+        "GS3081-*",
+        "GS3082-*",
+        "GS3083-*",
+        "GS3084-*",
+        "GS3090-*",
+        "GS3096-*",
+        "GS3098-*",
+        "GS3099-*",
+        "GS3102-*",
+        "GS3125-*",
+        "GS3126-*",
+        "GS3150-*",
+        "GS3225-*",
+        "GS3340-*",
+        "GS3509-*",
+        "GS3510-*",
+        "GS3552-*",
+        "GS3639-*",
+        "GS3713-*",
+        "GS3902-*",
+        "GS3905-*",
+        "GS3906-*",
+        "GS3907-*",
+        "GS3908-*",
+        "GS4505-*",
+        "GS4511-*",
+        "GS4512-*",
+        "GS4525-*"
+      ],
+      "sources": [
+        {
+          "name": "中央大學官方選課系統－通識課程查詢",
+          "url": "https://cis.ncu.edu.tw/Course/main/query/byGeneral",
+          "checked_at": "2026-12-01"
+        }
+      ]
+    },
+    {
+      "course_type": "CC",
+      "name": "人文與思想",
+      "course_ids": [
+        "CC0130-*",
+        "CC0136-*",
+        "CC0137-*",
+        "CC0138-*",
+        "CC0141-*"
+      ],
+      "sources": [
+        {
+          "name": "中央大學官方選課系統－通識課程查詢",
+          "url": "https://cis.ncu.edu.tw/Course/main/query/byGeneral",
+          "checked_at": "2026-12-01"
+        }
+      ]
+    },
+    {
+      "course_type": "CC",
+      "name": "自然科學",
+      "course_ids": [
+        "CC0201-*",
+        "CC0203-*",
+        "CC0204-*",
+        "CC0217-*",
+        "CC0219-*"
+      ],
+      "sources": [
+        {
+          "name": "中央大學官方選課系統－通識課程查詢",
+          "url": "https://cis.ncu.edu.tw/Course/main/query/byGeneral",
+          "checked_at": "2026-12-01"
+        }
+      ]
+    },
+    {
+      "course_type": "CC",
+      "name": "應用科學",
+      "course_ids": [
+        "CC0301-*",
+        "CC0310-*",
+        "CC0314-*",
+        "CC0325-*",
+        "CC0326-*",
+        "CC0329-*"
+      ],
+      "sources": [
+        {
+          "name": "中央大學官方選課系統－通識課程查詢",
+          "url": "https://cis.ncu.edu.tw/Course/main/query/byGeneral",
+          "checked_at": "2026-12-01"
+        }
+      ]
+    },
+    {
+      "course_type": "CC",
+      "name": "社會思潮與現象",
+      "course_ids": [
+        "CC0414-*",
+        "CC0415-*",
+        "CC0416-*",
+        "CC0417-*",
+        "CC0418-*",
+        "CC0425-*",
+        "CC0426-*",
+        "CC0427-*"
+      ],
+      "sources": [
+        {
+          "name": "中央大學官方選課系統－通識課程查詢",
+          "url": "https://cis.ncu.edu.tw/Course/main/query/byGeneral",
+          "checked_at": "2026-12-01"
+        }
+      ]
+    }
+  ]
 }
