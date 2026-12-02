@@ -327,6 +327,29 @@ class ScrapeDemoTests(unittest.TestCase):
         self.assertIn("歷史研究所碩士班", scrape_demo.DEFAULT_DEPARTMENTS)
         self.assertIn("藝術學研究所碩士班", scrape_demo.DEFAULT_DEPARTMENTS)
 
+    def test_explicit_1152_scrape_defaults_to_all_supported_departments(self):
+        self.assertEqual(
+            set(scrape_demo.FALLBACK_DEPARTMENTS["1152"]),
+            set(scrape_demo.DEFAULT_DEPARTMENTS + scrape_demo.GENERAL_EDUCATION_UNITS),
+        )
+
+    def test_merge_course_records_preserves_terms_and_updates_same_offering(self):
+        existing = [
+            {"semester": "1151", "offering_id": "1151-1", "course_name": "舊學期"},
+            {"semester": "1152", "offering_id": "1152-1", "course_name": "舊資料"},
+        ]
+        refreshed = [
+            {"semester": "1152", "offering_id": "1152-1", "course_name": "更新資料"},
+            {"semester": "1152", "offering_id": "1152-2", "course_name": "新資料"},
+        ]
+
+        merged = scrape_demo.merge_course_records(existing, refreshed)
+
+        self.assertEqual(len(merged), 3)
+        self.assertEqual(merged[0]["course_name"], "舊學期")
+        self.assertEqual(merged[1]["course_name"], "更新資料")
+        self.assertEqual(merged[2]["offering_id"], "1152-2")
+
     def test_week_calendar_uses_one_hour_rows(self):
         slots = app.hourly_time_slots()
 

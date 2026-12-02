@@ -9,6 +9,16 @@ import requests
 from pypdf import PdfReader
 from pypdf.errors import PdfReadError
 
+from graduation_progress import (
+    course_code,
+    general_education_credit_eligible,
+    is_general_education_course,
+    is_freshman_physical_education,
+    is_interest_physical_education,
+    is_service_learning,
+    normalized_course_name,
+)
+
 
 TRUSTED_PDF_HOST = "pdc.adm.ncu.edu.tw"
 MAX_PDF_BYTES = 10 * 1024 * 1024
@@ -184,18 +194,87 @@ def course_ids_from_curriculum_text(text):
     return set(re.findall(r"\b[A-Z]{2,3}\d{4}\b", text or ""))
 
 
-def courses_for_ai_schedule(courses, department, curriculum_text=""):
-    """只提供所選系所、通識及 PDF 明列課號的本學期開課資料。"""
-    if not department:
-        return courses
+def courses_for_ai_schedule(
+    courses,
+    department,
+    curriculum_text="",
+    profile=None,
+    rules=None,
+    general_education_course_ids=(),
+):
+    """篩選系所及通識課程，排除已修特定課並標記通識抵免資格。"""
+    profile = profile or {}
     curriculum_course_ids = course_ids_from_curriculum_text(curriculum_text)
+    completed_course_ids = {
+        course_id.split("-", 1)[0]
+        for field in [
+            "completed_courses",
+            "completed_service_learning_course_ids",
+        ]
+        for course_id in re.findall(
+            r"\b[A-Z]{2,3}\d{3,4}(?:-[A-Z0-9*]+)?\b",
+            str(profile.get(field, "")).upper(),
+        )
+    }
+    completed_course_names = {
+        normalized_course_name(name)
+        for field in ["completed_courses", "completed_interest_pe_names"]
+        for name in re.split(
+            r"[,，、;；\n]",
+            str(profile.get(field, "")),
+        )
+        if name.strip() and name.strip() not in {"沒有", "無", "未提供", "不確定"}
+    }
     selected = []
     for course in courses:
         course_id = str(course.get("course_id", "")).split("-", 1)[0]
-        if (
-            course.get("department") == department
-            or course.get("department") in ["核心通識課程", "通識教育中心"]
-            or course_id in curriculum_course_ids
+        is_special_requirement_course = bool(
+            rules
+            and (
+                is_service_learning(course, rules)
+                or is_interest_physical_education(course, rules)
+                or is_freshman_physical_education(course, rules)
+            )
+        )
+        if department and course.get("department") != department and (
+            course.get("department") not in ["核心通識課程", "通識教育中心"]
+            and course_id not in curriculum_course_ids
+            and not is_special_requirement_course
         ):
-            selected.append(course)
+            continue
+        if (
+            rules
+            and is_service_learning(course, rules)
+            and course_code(course) in completed_course_ids
+        ):
+            continue
+        if (
+            rules
+            and is_interest_physical_education(course, rules)
+            and normalized_course_name(course.get("course_name", ""))
+            in completed_course_names
+        ):
+            continue
+        if not department and course.get("department") in [
+            "核心通識課程",
+            "通識教育中心",
+        ]:
+            is_general_education = True
+        else:
+            is_general_education = is_general_education_course(
+                course,
+                general_education_course_ids,
+            )
+        selected_course = dict(course)
+        selected_course["is_general_education_course"] = is_general_education
+        selected_course["general_education_credit_eligible"] = (
+            general_education_credit_eligible(
+                course,
+                department,
+                general_education_course_ids,
+            )
+            if is_general_education
+            else None
+        )
+        selected.append(selected_course)
     return selected

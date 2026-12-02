@@ -3,6 +3,7 @@ from pathlib import Path
 from unittest.mock import Mock, patch
 
 import curriculum_sources
+from graduation_progress import load_ncu_rules
 
 
 class CurriculumSourceTests(unittest.TestCase):
@@ -118,6 +119,64 @@ class CurriculumSourceTests(unittest.TestCase):
             [course["course_id"] for course in result],
             ["MA1001-A", "CS1001-A", "GE1001"],
         )
+
+    def test_ai_course_filter_excludes_completed_special_courses_and_marks_gen_ed(self):
+        project = Path(__file__).resolve().parent
+        rules, error = load_ncu_rules(project / "ncu_rules.json")
+        self.assertEqual(error, "")
+        rules["course_classifications"][
+            "interest_physical_education_course_ids"
+        ].append("PE1001")
+        courses = [
+            {
+                "course_id": "CC0001",
+                "course_name": "主系開設核心通識",
+                "department": "電機工程學系",
+            },
+            {
+                "course_id": "GS0001",
+                "course_name": "一般通識",
+                "department": "通識教育中心",
+            },
+            {
+                "course_id": "IL1701",
+                "course_name": "人文社會與服務學習一",
+                "department": "其他單位",
+            },
+            {
+                "course_id": "IL1702",
+                "course_name": "人文社會與服務學習二",
+                "department": "其他單位",
+            },
+            {
+                "course_id": "PE1001",
+                "course_name": "羽球",
+                "department": "體育室",
+            },
+            {
+                "course_id": "PH1001",
+                "course_name": "普通物理",
+                "department": "物理學系",
+            },
+        ]
+
+        result = curriculum_sources.courses_for_ai_schedule(
+            courses,
+            "電機工程學系",
+            profile={
+                "completed_service_learning_course_ids": "IL1701",
+                "completed_interest_pe_names": "羽球",
+            },
+            rules=rules,
+            general_education_course_ids={"CC0001", "GS0001"},
+        )
+
+        self.assertEqual(
+            [course["course_id"] for course in result],
+            ["CC0001", "GS0001", "IL1702"],
+        )
+        self.assertFalse(result[0]["general_education_credit_eligible"])
+        self.assertTrue(result[1]["general_education_credit_eligible"])
 
     def test_fetches_pdf_text_in_layout_mode(self):
         response = Mock()

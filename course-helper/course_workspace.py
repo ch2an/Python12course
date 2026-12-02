@@ -46,6 +46,8 @@ def load_user_profile(file_path):
         "grade",
         "department_requirements",
         "completed_courses",
+        "completed_interest_pe_names",
+        "completed_service_learning_course_ids",
         "interests",
         "unavailable_times",
         "workload",
@@ -62,7 +64,18 @@ def load_user_profile(file_path):
             isinstance(value, str) for value in values
         ):
             return {}, "個人檔案格式錯誤：" + field + " 應為文字陣列。"
-    for field in ["target_credits", "maximum_credits"]:
+    for field in [
+        "target_credits",
+        "maximum_credits",
+        "minimum_semester_credits",
+        "double_major_extra_credits",
+        "completed_total_credits",
+        "completed_major_credits",
+        "completed_chinese_credits",
+        "completed_foreign_language_credits",
+        "completed_general_education_credits",
+        "completed_freshman_pe_semesters",
+    ]:
         value = data.get(field, 0)
         if not isinstance(value, int) or isinstance(value, bool) or value < 0:
             return {}, "個人檔案格式錯誤：" + field + " 應為非負整數。"

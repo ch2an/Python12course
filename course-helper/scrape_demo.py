@@ -41,6 +41,7 @@ DEFAULT_DEMO_QUERIES = [
 ]
 FALLBACK_DEPARTMENTS = {
     "1151": DEFAULT_DEPARTMENTS + GENERAL_EDUCATION_UNITS,
+    "1152": DEFAULT_DEPARTMENTS + GENERAL_EDUCATION_UNITS,
 }
 DAY_NAMES = {
     "Sun": "日",
@@ -402,13 +403,48 @@ def scrape_courses(semester=None, department_name=DEFAULT_DEPARTMENT):
     return courses
 
 
+def merge_course_records(existing_courses, new_courses):
+    """依學期和班別識別碼更新課程，同時保留其他學期資料。"""
+    if not isinstance(existing_courses, list) or not isinstance(new_courses, list):
+        raise ValueError("合併課程資料時，來源內容必須是 JSON 陣列。")
+
+    merged = []
+    positions = {}
+    for course in existing_courses:
+        if not isinstance(course, dict):
+            raise ValueError("既有課程資料包含非物件項目，無法安全合併。")
+        key = (
+            str(course.get("semester", "")),
+            str(course.get("offering_id", "")),
+        )
+        if key[1]:
+            positions[key] = len(merged)
+        merged.append(course)
+
+    for course in new_courses:
+        if not isinstance(course, dict):
+            raise ValueError("新課程資料包含非物件項目，無法安全合併。")
+        key = (
+            str(course.get("semester", "")),
+            str(course.get("offering_id", "")),
+        )
+        if not key[0] or not key[1]:
+            raise ValueError("新課程資料缺少學期或班別識別碼，無法安全合併。")
+        if key in positions:
+            merged[positions[key]] = course
+        else:
+            positions[key] = len(merged)
+            merged.append(course)
+    return merged
+
+
 def main():
     parser = argparse.ArgumentParser(
         description="查詢中大官方課程系統的指定學期與開課單位。"
     )
     parser.add_argument(
         "--semester",
-        help="學期代碼，例如 1151；省略時抓取文理學院、資工、電機及 2 個通識單位",
+        help="學期代碼，例如 1151 或 1152；未指定開課單位時抓取預設範圍",
     )
     parser.add_argument(
         "--department",
@@ -420,6 +456,11 @@ def main():
         default="courses.json",
         help="輸出 JSON 檔案名稱，預設 courses.json",
     )
+    parser.add_argument(
+        "--merge",
+        action="store_true",
+        help="將新資料合併至既有輸出檔，保留其他學期與開課單位",
+    )
     arguments = parser.parse_args()
 
     try:
@@ -429,7 +470,7 @@ def main():
             semester = arguments.semester or DEFAULT_SEMESTER
             departments = arguments.department or FALLBACK_DEPARTMENTS.get(
                 semester,
-                [DEFAULT_DEPARTMENT],
+                DEFAULT_DEPARTMENTS + GENERAL_EDUCATION_UNITS,
             )
             queries = []
             for department in departments:
@@ -438,6 +479,15 @@ def main():
         courses = []
         for semester, department in queries:
             courses.extend(scrape_courses(semester, department))
+        if arguments.merge:
+            try:
+                with open(arguments.output, "r", encoding="utf-8") as existing_file:
+                    existing_courses = json.load(existing_file)
+            except FileNotFoundError:
+                existing_courses = []
+            if not isinstance(existing_courses, list):
+                raise ValueError("既有輸出檔最外層格式錯誤：應為 JSON 陣列。")
+            courses = merge_course_records(existing_courses, courses)
         with open(arguments.output, "w", encoding="utf-8") as output_file:
             json.dump(courses, output_file, ensure_ascii=False, indent=2)
     except (OSError, requests.RequestException, RuntimeError, ValueError) as error:

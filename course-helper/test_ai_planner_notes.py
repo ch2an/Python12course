@@ -6,6 +6,7 @@ import tempfile
 import unittest
 from datetime import date, time, timedelta
 from pathlib import Path
+from unittest.mock import patch
 
 from streamlit.testing.v1 import AppTest
 
@@ -19,7 +20,13 @@ class AIPlannerNotesTests(unittest.TestCase):
             "app.py",
             "calendar_export.py",
             "course_workspace.py",
+            "course_review_store.py",
+            "course_review_ui.py",
+            "course_reviews.py",
+            "course_reviews.xlsx",
             "curriculum_sources.py",
+            "graduation_progress.py",
+            "ncu_rules.json",
             "curriculum_sources.json",
         ]:
             shutil.copy2(self.source / filename, self.project / filename)
@@ -256,10 +263,84 @@ class AIPlannerNotesTests(unittest.TestCase):
         self.assertFalse(app_test.exception, [str(error) for error in app_test.exception])
         self.assertTrue(
             any(
-                "這學期你希望修幾學分" in str(item.value)
+                any(
+                    kw in str(item.value)
+                    for kw in ("這學期你希望修幾學分", "你最多能接受修幾學分", "哪些時段你不想上課")
+                )
                 for item in app_test.markdown
             )
         )
+
+    def test_ai_planner_reports_candidate_pool_shortfall_before_api_call(self):
+        profile = {
+            "department": "電機工程學系",
+            "department_group": "",
+            "admission_year": "114",
+            "grade": "大一",
+            "department_requirements": "",
+            "completed_courses": "沒有",
+            "interests": "沒有偏好",
+            "target_credits": 21,
+            "maximum_credits": 21,
+            "unavailable_times": "沒有限制",
+            "workload": "不指定",
+            "transfer_student": False,
+            "campus_bachelor": False,
+            "preferred_days": [],
+            "preferred_time_slots": [],
+        }
+        (self.project / "course_profile.json").write_text(
+            json.dumps(profile, ensure_ascii=False),
+            encoding="utf-8",
+        )
+
+        with (
+            patch(
+                "curriculum_sources.fetch_curriculum_pdf_text",
+                return_value="",
+            ),
+            patch("app.generate_schedule_draft") as generate_schedule_draft,
+        ):
+            generate_schedule_draft.side_effect = AssertionError(
+                "The AI must not run when candidate credits are insufficient."
+            )
+            app_test = AppTest.from_file(
+                str(self.project / "pages" / "AI_幫忙排課.py")
+            ).run(timeout=60)
+            self.assertFalse(
+                app_test.exception,
+                [str(error) for error in app_test.exception],
+            )
+
+            app_test.get_by_key("planner_guided_chat_input").set_value(
+                "不指定"
+            )
+            app_test.run(timeout=60)
+            app_test.get_by_key("planner_guided_chat_input").set_value(
+                "開始規劃"
+            )
+            app_test.run(timeout=60)
+
+        self.assertFalse(
+            app_test.exception,
+            [str(error) for error in app_test.exception],
+        )
+        self.assertTrue(
+            any(
+                "目前資料庫中1151學期／電機工程學系的可用開課資料不足（僅 6 學分）"
+                in str(item.value)
+                for item in app_test.error
+            ),
+            [str(item.value) for item in app_test.error],
+        )
+        self.assertTrue(
+            any(
+                "EE101" in str(dataframe.value)
+                for dataframe in app_test.dataframe
+            ),
+            [str(dataframe.value) for dataframe in app_test.dataframe],
+        )
+        generate_schedule_draft.assert_not_called()
 
     def test_homepage_renders_today_and_weekly_agenda_sections(self):
         app_test = AppTest.from_file(str(self.project / "app.py")).run(timeout=60)

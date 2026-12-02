@@ -1,14 +1,89 @@
+import re
 import tempfile
+import sys
 import unittest
 from datetime import date
 from pathlib import Path
+from unittest.mock import patch
 
 from openpyxl import Workbook
+from streamlit.testing.v1 import AppTest
 
 from course_reviews import filter_course_reviews, load_course_reviews
 
 
 class CourseReviewsTests(unittest.TestCase):
+    def test_main_app_starts_when_openpyxl_is_not_installed(self):
+        project = Path(__file__).resolve().parent
+        with patch.dict(sys.modules, {"openpyxl": None}):
+            app_test = AppTest.from_file(str(project / "app.py")).run(
+                timeout=60
+            )
+
+        self.assertFalse(
+            app_test.exception,
+            [str(error) for error in app_test.exception],
+        )
+
+    def test_missing_openpyxl_only_disables_local_excel_reviews(self):
+        with patch.dict(sys.modules, {"openpyxl": None}):
+            reviews, error = load_course_reviews("course_reviews.xlsx")
+
+        self.assertEqual(reviews, [])
+        self.assertIn("需要 openpyxl", error)
+
+    def test_review_page_displays_tag_filters_and_all_matching_cards(self):
+        project = Path(__file__).resolve().parent
+        app_test = AppTest.from_file(
+            str(project / "pages" / "課程評價.py")
+        ).run(timeout=60)
+
+        self.assertFalse(
+            app_test.exception,
+            [str(error) for error in app_test.exception],
+        )
+        self.assertTrue(
+            any(expander.label == "資料來源與使用說明" for expander in app_test.expander)
+        )
+        self.assertTrue(app_test.pills)
+        self.assertLessEqual(len(app_test.pills[0].options), 8)
+        self.assertFalse(
+            any(widget.label == "選擇一筆課程評價" for widget in app_test.selectbox)
+        )
+
+        initial_count = next(
+            caption.value
+            for caption in app_test.caption
+            if caption.value.startswith("顯示 ")
+        )
+        initial_card_count = int(initial_count.split()[1])
+        initial_dates = sum(
+            re.fullmatch(r"\d+-\d+ \| \d{4}-\d{2}-\d{2}", caption.value)
+            is not None
+            for caption in app_test.caption
+        )
+        self.assertEqual(initial_dates, initial_card_count)
+
+        first_tag = app_test.pills[0].options[0]
+        app_test.pills[0].set_value([first_tag]).run(timeout=60)
+        self.assertFalse(
+            app_test.exception,
+            [str(error) for error in app_test.exception],
+        )
+        filtered_count = next(
+            caption.value
+            for caption in app_test.caption
+            if caption.value.startswith("顯示 ")
+        )
+        filtered_card_count = int(filtered_count.split()[1])
+        filtered_dates = sum(
+            re.fullmatch(r"\d+-\d+ \| \d{4}-\d{2}-\d{2}", caption.value)
+            is not None
+            for caption in app_test.caption
+        )
+        self.assertLess(filtered_card_count, initial_card_count)
+        self.assertEqual(filtered_dates, filtered_card_count)
+
     def test_filters_by_keyword_and_semester(self):
         reviews = [
             {

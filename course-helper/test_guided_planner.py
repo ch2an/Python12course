@@ -19,6 +19,21 @@ class SessionState(dict):
 
 
 class GuidedPlannerTests(unittest.TestCase):
+    def test_candidate_credit_summary_counts_parallel_sections_once(self):
+        courses = [
+            {"course_id": "CS1001-A", "credits": 3},
+            {"course_id": "CS1001-B", "credits": 3},
+            {"course_id": "GE1001", "credits": 2},
+            {"course_id": "GE1002", "credits": None},
+        ]
+
+        total, courses_without_credits = app.candidate_course_credit_summary(
+            courses
+        )
+
+        self.assertEqual(total, 5)
+        self.assertEqual(courses_without_credits, [courses[-1]])
+
     def test_schedule_plan_week_grid_groups_courses_by_day_and_hour(self):
         courses = [
             {
@@ -247,6 +262,14 @@ class GuidedPlannerTests(unittest.TestCase):
             "semester": "1151",
             "section": "A",
             "credits": 3,
+            "community_reviews": [{
+                "semester": "1142",
+                "teacher": "教師甲",
+                "rating": 5,
+                "text": "講解清楚，作業量適中",
+                "tags": ["清楚", "適中"],
+                "source": "student",
+            }],
             "meeting_times": [
                 {"day": "一", "start": "08:00", "end": "09:50"}
             ],
@@ -283,6 +306,8 @@ class GuidedPlannerTests(unittest.TestCase):
         self.assertIn("113 學年度以前", request["contents"])
         self.assertIn("必須納入", request["contents"])
         self.assertIn("目標學分", request["contents"])
+        self.assertIn("community_reviews", request["contents"])
+        self.assertIn("作業量適中", request["contents"])
 
         with (
             patch.object(app, "st", fake_streamlit),
@@ -456,6 +481,15 @@ class GuidedPlannerTests(unittest.TestCase):
                 {"day": "二", "start": "10:00", "end": "11:50"}
             ],
         }
+        another_course = {
+            "offering_id": "EE102-A",
+            "course_id": "EE102",
+            "course_name": "電子學",
+            "credits": 3,
+            "meeting_times": [
+                {"day": "三", "start": "10:00", "end": "11:50"}
+            ],
+        }
         fake_streamlit = SimpleNamespace(
             secrets={"GEMINI_API_KEY": "test-key"}
         )
@@ -477,12 +511,90 @@ class GuidedPlannerTests(unittest.TestCase):
                     "unavailable_times": "沒有限制",
                     "verified_required_course_ids": ["EE101"],
                 },
-                [course],
+                [course, another_course],
             )
 
         self.assertEqual(selected, ["EE101-A"])
         self.assertIn("低於你設定的目標 6 學分", error)
         self.assertEqual(required_ids, ["EE101"])
+
+    def test_schedule_draft_stops_before_ai_when_candidate_credits_are_below_floor(self):
+        courses = [
+            {
+                "offering_id": "EE10" + str(index) + "-A",
+                "course_id": "EE10" + str(index),
+                "course_name": "課程" + str(index),
+                "credits": 3,
+                "meeting_times": [
+                    {"day": "二", "start": "10:00", "end": "11:50"}
+                ],
+            }
+            for index in range(1, 6)
+        ]
+        fake_streamlit = SimpleNamespace(
+            secrets={"GEMINI_API_KEY": "test-key"}
+        )
+        with (
+            patch.object(app, "st", fake_streamlit),
+            patch("google.genai.Client") as client_factory,
+        ):
+            selected, error, _ = app.generate_schedule_draft(
+                {
+                    "department": "電機工程學系",
+                    "grade": "大一",
+                    "target_credits": 16,
+                    "maximum_credits": 18,
+                    "unavailable_times": "沒有限制",
+                },
+                courses,
+            )
+
+        self.assertEqual(selected, [])
+        self.assertIn("目前開課資料不足", error)
+        self.assertIn("15 學分", error)
+        self.assertIn("16 學分", error)
+        client_factory.assert_not_called()
+
+    def test_schedule_draft_rejects_ai_plan_below_grade_floor(self):
+        courses = [
+            {
+                "offering_id": "EE10" + str(index) + "-A",
+                "course_id": "EE10" + str(index),
+                "course_name": "課程" + str(index),
+                "credits": 3,
+                "meeting_times": [
+                    {"day": "二", "start": "10:00", "end": "11:50"}
+                ],
+            }
+            for index in range(1, 7)
+        ]
+        fake_streamlit = SimpleNamespace(
+            secrets={"GEMINI_API_KEY": "test-key"}
+        )
+        with (
+            patch.object(app, "st", fake_streamlit),
+            patch("google.genai.Client") as client_factory,
+        ):
+            client = client_factory.return_value.__enter__.return_value
+            client.models.generate_content.return_value = SimpleNamespace(
+                text=json.dumps({
+                    "required_course_ids": [],
+                    "offering_ids": ["EE101-A"],
+                })
+            )
+            selected, error, _ = app.generate_schedule_draft(
+                {
+                    "department": "電機工程學系",
+                    "grade": "大一",
+                    "target_credits": 16,
+                    "maximum_credits": 18,
+                    "unavailable_times": "沒有限制",
+                },
+                courses,
+            )
+
+        self.assertEqual(selected, ["EE101-A"])
+        self.assertIn("低於校定本學期最低學分 16 學分", error)
 
     def test_schedule_conflicts_and_confirmation_preserve_existing_events(self):
         course = {

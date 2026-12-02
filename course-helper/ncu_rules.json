@@ -1,0 +1,83 @@
+{
+  "graduation_credits": {
+    "minimum": 128,
+    "default_double_major_extra_credits": 0,
+    "major_credit_requirements": {}
+  },
+  "semester_minimum_credits": {
+    "大一": 16,
+    "大二": 16,
+    "大三": 16,
+    "大四": 9
+  },
+  "requirements": {
+    "chinese": {
+      "credits": 5,
+      "description": "大一國文 3 學分 + 中文寫作 2 學分"
+    },
+    "foreign_language": {
+      "credits": 6,
+      "description": "依系所規定；英美語文學系修本系指定外文，其他系可依規定選英文或同語種第二外語"
+    },
+    "general_education": {
+      "credits": 14,
+      "description": "核心領域與一般通識；主系開設的通識課不得採計"
+    },
+    "physical_education": {
+      "credits": 0,
+      "semesters": 5,
+      "freshman_semesters": 2,
+      "interest_semesters": 3
+    },
+    "service_learning": {
+      "credits": 0,
+      "semesters": 2
+    }
+  },
+  "course_classifications": {
+    "chinese_general_course_ids": [
+      "CL1001"
+    ],
+    "chinese_general_course_names": [
+      "國文（A）",
+      "國文(A)",
+      "大一國文"
+    ],
+    "chinese_writing_course_ids": [],
+    "chinese_writing_course_names": [
+      "中文寫作"
+    ],
+    "foreign_language_course_ids_by_department": {},
+    "freshman_physical_education_course_ids": [],
+    "freshman_physical_education_course_names": [
+      "大一體育"
+    ],
+    "interest_physical_education_course_ids": [],
+    "interest_physical_education_course_names": [
+      "興趣體育"
+    ],
+    "service_learning_course_ids": [
+      "IL1701",
+      "IL1702"
+    ],
+    "service_learning_course_name_keywords": [
+      "服務學習"
+    ]
+  },
+  "english_exam": {
+    "exempt_departments": [
+      "英美語文學系"
+    ],
+    "minimum_scores_by_college": {
+      "文學院": 670,
+      "客家學院": 670,
+      "管理學院": 700,
+      "理學院": 600,
+      "工學院": 600,
+      "醫學院": 600
+    }
+  },
+  "non_schedule_requirements": {
+    "learning_passport_hours": 100
+  }
+}

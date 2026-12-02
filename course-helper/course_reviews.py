@@ -1,10 +1,7 @@
+import re
 from datetime import date, datetime
 from pathlib import Path
 from zipfile import BadZipFile
-
-from openpyxl import load_workbook
-from openpyxl.utils.datetime import from_excel
-from openpyxl.utils.exceptions import InvalidFileException
 
 
 REQUIRED_COLUMNS = [
@@ -17,12 +14,24 @@ REQUIRED_COLUMNS = [
 ]
 
 
+def split_review_tags(tags):
+    if tags is None:
+        return []
+    if isinstance(tags, (list, tuple)):
+        tags = " ".join(str(tag) for tag in tags)
+    parts = re.split(r"[\s,，、;；|｜]+|(?=#)", str(tags).strip())
+    normalized_tags = [part.lstrip("#").strip() for part in parts]
+    return [tag for tag in normalized_tags if tag]
+
+
 def format_review_date(value):
     if isinstance(value, datetime):
         return value.date().isoformat()
     if isinstance(value, date):
         return value.isoformat()
     if isinstance(value, (int, float)) and not isinstance(value, bool):
+        from openpyxl.utils.datetime import from_excel
+
         converted = from_excel(value)
         if isinstance(converted, datetime):
             return converted.date().isoformat()
@@ -54,6 +63,19 @@ def filter_course_reviews(reviews, keyword="", semester="全部"):
 
 def load_course_reviews(file_path):
     """讀取人工整理的課程評價 Excel；錯誤時回傳明確訊息。"""
+    try:
+        from openpyxl import load_workbook
+        from openpyxl.utils.exceptions import InvalidFileException
+    except ModuleNotFoundError as error:
+        if error.name != "openpyxl" and not (
+            error.name and error.name.startswith("openpyxl.")
+        ):
+            raise
+        return [], (
+            "讀取本機課程評價需要 openpyxl；"
+            "請安裝依賴後重試，或使用已設定的 Supabase 評價。"
+        )
+
     workbook = None
     try:
         workbook = load_workbook(
