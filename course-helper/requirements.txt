@@ -6,3 +6,4 @@ requests
 Pillow
 streamlit-calendar
 holidays
+openpyxl
