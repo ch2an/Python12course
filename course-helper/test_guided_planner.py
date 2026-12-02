@@ -64,6 +64,102 @@ class GuidedPlannerTests(unittest.TestCase):
             ["EE103-A"],
         )
 
+    def test_credit_shortfall_options_keep_required_courses_and_vary_offerings(self):
+        courses = [
+            {
+                "offering_id": "EE101-A",
+                "course_id": "EE101",
+                "course_name": "必修課",
+                "credits": 3,
+                "meeting_times": [
+                    {"day": "一", "start": "08:00", "end": "09:50"}
+                ],
+            },
+            {
+                "offering_id": "EE201-A",
+                "course_id": "EE201",
+                "course_name": "選修甲",
+                "credits": 3,
+                "meeting_times": [
+                    {"day": "二", "start": "10:00", "end": "11:50"}
+                ],
+            },
+            {
+                "offering_id": "EE202-A",
+                "course_id": "EE202",
+                "course_name": "選修乙",
+                "credits": 3,
+                "meeting_times": [
+                    {"day": "三", "start": "10:00", "end": "11:50"}
+                ],
+            },
+            {
+                "offering_id": "EE203-A",
+                "course_id": "EE203",
+                "course_name": "選修丙",
+                "credits": 3,
+                "meeting_times": [
+                    {"day": "四", "start": "10:00", "end": "11:50"}
+                ],
+            },
+        ]
+
+        options = app.build_credit_shortfall_options(
+            courses,
+            {
+                "completed_courses": "沒有",
+                "target_credits": 6,
+                "maximum_credits": 6,
+            },
+            ["EE101-A"],
+            ["EE101"],
+            option_count=3,
+        )
+
+        self.assertGreaterEqual(len(options), 2)
+        self.assertEqual(options[0]["credits"], 3)
+        self.assertTrue(
+            all(
+                any(
+                    course["course_id"] == "EE101"
+                    for course in option["courses"]
+                )
+                for option in options
+            )
+        )
+        self.assertGreaterEqual(
+            len({
+                tuple(sorted(
+                    course["offering_id"] for course in option["courses"]
+                ))
+                for option in options
+            }),
+            2,
+        )
+
+    def test_required_course_preference_conflicts_include_matching_course_data(self):
+        course = {
+            "offering_id": "EE101-A",
+            "course_id": "EE101",
+            "course_name": "必修電路學",
+            "meeting_times": [
+                {"day": "一", "start": "08:30", "end": "09:20"}
+            ],
+        }
+
+        conflicts = app.required_course_preference_conflicts(
+            [course],
+            ["EE101"],
+            ["一|480", "二|600"],
+        )
+
+        self.assertEqual(len(conflicts), 1)
+        self.assertEqual(conflicts[0]["course"], course)
+        self.assertEqual(
+            conflicts[0]["preferred_time_slots"],
+            ["星期一 08:00-09:00"],
+        )
+
     def test_questions_are_asked_one_at_a_time_and_answers_are_validated(self):
         profile = {
             "completed_courses": "未提供",
@@ -379,13 +475,14 @@ class GuidedPlannerTests(unittest.TestCase):
                     "target_credits": 6,
                     "maximum_credits": 9,
                     "unavailable_times": "沒有限制",
+                    "verified_required_course_ids": ["EE101"],
                 },
                 [course],
             )
 
-        self.assertEqual(selected, [])
+        self.assertEqual(selected, ["EE101-A"])
         self.assertIn("低於你設定的目標 6 學分", error)
-        self.assertEqual(required_ids, [])
+        self.assertEqual(required_ids, ["EE101"])
 
     def test_schedule_conflicts_and_confirmation_preserve_existing_events(self):
         course = {

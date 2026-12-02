@@ -220,6 +220,9 @@ class AIPlannerNotesTests(unittest.TestCase):
             str(self.project / "pages" / "AI_幫忙排課.py")
         ).run(timeout=60)
         self.assertFalse(app_test.exception, [str(error) for error in app_test.exception])
+        department_options = app_test.get_by_key("planner_department").options
+        self.assertIn("資訊工程學系（資工系）", department_options)
+        self.assertIn("電機工程學系（電機系）", department_options)
 
         app_test.get_by_key("planner_department").set_value("電機工程學系")
         app_test.get_by_key("planner_grade").set_value("大一")

@@ -521,6 +521,176 @@ def recommend_schedules(
     return schedules, missing_required
 
 
+def build_credit_shortfall_options(
+    courses,
+    profile,
+    partial_offering_ids,
+    required_course_ids,
+    interests=None,
+    preferred_days=None,
+    preferred_time_slots=None,
+    option_count=3,
+):
+    """AI 草案未達目標時，保留必修並產生可比較的替代課表。"""
+    interests = interests or []
+    preferred_days = preferred_days or []
+    preferred_time_slots = preferred_time_slots or []
+    limit = min(max(option_count, 2), 5)
+
+    completed_ids = completed_course_ids_from_profile(profile, courses)
+    remaining_required_ids = []
+    for course_id in required_course_ids:
+        if (
+            course_id.upper().split("-", 1)[0] not in completed_ids
+            and course_id not in remaining_required_ids
+        ):
+            remaining_required_ids.append(course_id)
+
+    preference_sorted_courses = sorted(
+        courses,
+        key=lambda course: (
+            -course_preferred_time_score(course, preferred_time_slots),
+            str(course.get("offering_id", "")),
+        ),
+    )
+    course_map = {
+        course.get("offering_id"): course
+        for course in preference_sorted_courses
+        if course.get("offering_id")
+    }
+
+    options = []
+    seen_offering_sets = set()
+
+    def add_option(option_courses):
+        offering_ids = [
+            course.get("offering_id")
+            for course in option_courses
+            if course.get("offering_id")
+        ]
+        if not offering_ids or len(offering_ids) != len(option_courses):
+            return
+        if any(
+            not any(
+                course_id_matches(course.get("course_id"), required_id)
+                for course in option_courses
+            )
+            for required_id in remaining_required_ids
+        ):
+            return
+        offering_signature = tuple(sorted(offering_ids))
+        if offering_signature in seen_offering_sets:
+            return
+        seen_offering_sets.add(offering_signature)
+        options.append({
+            "courses": option_courses,
+            "credits": sum(
+                course.get("credits", 0)
+                for course in option_courses
+                if isinstance(course.get("credits"), (int, float))
+            ),
+        })
+
+    add_option([
+        course_map[offering_id]
+        for offering_id in partial_offering_ids
+        if offering_id in course_map
+    ])
+
+    curriculum_record = {
+        "required_course_ids": remaining_required_ids,
+        "elective_course_ids": list(dict.fromkeys(
+            str(course.get("course_id", ""))
+            for course in preference_sorted_courses
+            if course.get("course_id")
+        )),
+        "course_groups": [],
+        "unresolved_course_ids": [],
+    }
+    alternative_credit_target = (
+        profile.get("maximum_credits")
+        or profile.get("target_credits", 0)
+    )
+    alternative_schedules, _ = recommend_schedules(
+        preference_sorted_courses,
+        curriculum_record,
+        interests,
+        alternative_credit_target,
+        profile.get("maximum_credits", 0),
+        limit,
+        [],
+        {},
+        preferred_days,
+        preferred_time_slots,
+    )
+    for schedule in alternative_schedules:
+        add_option(schedule["courses"])
+        if len(options) >= limit:
+            break
+    return options[:limit]
+
+
+def required_course_preference_conflicts(
+    courses,
+    required_course_ids,
+    preferred_time_slots,
+):
+    """找出必修課班別與使用者偏好時段重疊的資料。"""
+    parsed_slots = []
+    for selected_slot in preferred_time_slots or []:
+        try:
+            day_name, start_text = selected_slot.split("|", 1)
+            slot_start = int(start_text)
+        except (AttributeError, TypeError, ValueError):
+            continue
+        if day_name in DAY_NAMES and 0 <= slot_start < 24 * 60:
+            parsed_slots.append((day_name, slot_start))
+
+    conflicts = []
+    for course in courses:
+        if not any(
+            course_id_matches(course.get("course_id"), required_id)
+            for required_id in required_course_ids
+        ):
+            continue
+        overlapping_preferences = []
+        for meeting in course.get("meeting_times", []):
+            start = meeting.get("start", "")
+            end = meeting.get("end", "")
+            if (
+                meeting.get("day") not in DAY_NAMES
+                or not valid_time(start)
+                or not valid_time(end)
+                or time_in_minutes(start) >= time_in_minutes(end)
+            ):
+                continue
+            meeting_start = time_in_minutes(start)
+            meeting_end = time_in_minutes(end)
+            for day_name, slot_start in parsed_slots:
+                slot_end = slot_start + 60
+                if (
+                    meeting.get("day") == day_name
+                    and meeting_start < slot_end
+                    and meeting_end > slot_start
+                ):
+                    preference_label = (
+                        "星期"
+                        + day_name
+                        + " "
+                        + format_table_time(slot_start)
+                        + "-"
+                        + format_table_time(slot_end)
+                    )
+                    if preference_label not in overlapping_preferences:
+                        overlapping_preferences.append(preference_label)
+        if overlapping_preferences:
+            conflicts.append({
+                "course": course,
+                "preferred_time_slots": overlapping_preferences,
+            })
+    return conflicts
+
+
 def filter_courses(courses, required, credits, days, teacher):
     """依使用者明確選取的必修、學分、上課日或教師條件篩選。"""
     result = []
@@ -1138,13 +1308,13 @@ def generate_schedule_draft(profile, courses, curriculum_documents=None):
         if maximum_credits and total_credits > maximum_credits:
             return [], "AI 課表規劃未產生：草案超過你設定的學分上限，請重試。", []
         if target_credits and total_credits < target_credits:
-            return [], (
+            return offering_ids, (
                 "AI 課表規劃未產生：草案只有 "
                 + str(total_credits)
                 + " 學分，低於你設定的目標 "
                 + str(target_credits)
                 + " 學分；請調整條件或確認開課資料。"
-            ), []
+            ), selected_required_ids
 
         return offering_ids, "", selected_required_ids
     except (APIError, HttpTransportError):

@@ -21,6 +21,7 @@ from app import (
     add_schedule_plan_to_week,
     apply_schedule_plan,
     applicable_course_groups,
+    build_credit_shortfall_options,
     chat_schedule,
     completed_course_ids_from_profile,
     courses_for_curriculum_recommendation,
@@ -45,6 +46,7 @@ from app import (
     next_guided_planning_question,
     recommend_schedules,
     record_guided_planning_answer,
+    required_course_preference_conflicts,
     required_course_ids_from_profile,
     schedule_plan_conflicts,
     schedule_plan_week_grid,
@@ -69,6 +71,60 @@ def cached_curriculum_pdf_text(url):
 @st.cache_data(ttl=86400, show_spinner=False)
 def cached_curriculum_pdf_bytes(url):
     return fetch_curriculum_pdf_bytes(url)
+
+
+def department_selection_label(department):
+    if not department:
+        return "請選擇系所或不指定"
+    aliases = {
+        "資訊工程學系": "資工系",
+        "電機工程學系": "電機系",
+    }
+    alias = aliases.get(department)
+    return department + "（" + alias + "）" if alias else department
+
+
+def show_required_preference_conflicts(
+    courses,
+    required_course_ids,
+    preferred_time_slots,
+):
+    conflicts = required_course_preference_conflicts(
+        courses,
+        required_course_ids,
+        preferred_time_slots,
+    )
+    if not conflicts:
+        return
+
+    st.warning(
+        "以下必修課班別與你偏好的時段重疊。偏好時段是排序參考，"
+        "不會自動排除必修；若該時段不能上課，請改填「不能上課的時間」。",
+        title="必修課與偏好時段衝突",
+    )
+    for conflict in conflicts:
+        course = conflict["course"]
+        st.markdown(
+            "**"
+            + str(course.get("course_id", "未提供"))
+            + "｜"
+            + str(course.get("course_name", "未提供"))
+            + "｜班別 "
+            + str(course.get("section", "未提供"))
+            + "**"
+        )
+        st.write(
+            "教師："
+            + str(course.get("teacher", "未提供"))
+            + "；學分："
+            + str(course.get("credits", "未提供"))
+        )
+        st.write("上課時間：" + format_course_time(course))
+        st.write(
+            "重疊的偏好時段："
+            + "、".join(conflict["preferred_time_slots"])
+        )
+        st.write("選課限制：" + format_course_restrictions(course))
 
 
 st.title("AI 幫忙排課")
@@ -273,7 +329,7 @@ with profile_columns[0]:
     department = st.selectbox(
         "系所或學位學程",
         [""] + departments,
-        format_func=lambda value: value or "請選擇系所或不指定",
+        format_func=department_selection_label,
         key="planner_department",
     )
     department_groups = curriculum_groups_for_department(
@@ -826,6 +882,7 @@ if st.session_state.get("_planner_chat_scope_signature") != chat_scope_signature
     st.session_state["planner_ai_required_course_ids"] = []
     st.session_state["planner_draft_created"] = False
     st.session_state["planner_plan_confirmed"] = False
+    st.session_state["planner_credit_shortfall_options"] = []
     st.session_state.setdefault("planner_draft_next_row_id", 0)
     st.session_state["_planner_chat_scope_signature"] = chat_scope_signature
 
@@ -850,6 +907,7 @@ for chat in st.session_state["chat_history"]:
 draft_is_ready = (
     st.session_state.get("planner_draft_created", False)
     or st.session_state.get("planner_plan_confirmed", False)
+    or bool(st.session_state.get("planner_credit_shortfall_options"))
 )
 question = st.chat_input(
     "回答上方目前的一個問題",
@@ -916,7 +974,42 @@ if question:
                     )
                     if plan_error:
                         answer_text = plan_error
+                        st.session_state["planner_credit_shortfall_options"] = []
+                        if offering_ids and "低於你設定的目標" in plan_error:
+                            st.session_state["planner_ai_courses"] = ai_courses
+                            st.session_state[
+                                "planner_ai_required_course_ids"
+                            ] = required_course_ids
+                            shortfall_options = build_credit_shortfall_options(
+                                ai_courses,
+                                guided_profile,
+                                offering_ids,
+                                required_course_ids,
+                                interests,
+                                preferred_days,
+                                preferred_time_slots,
+                                option_count,
+                            )
+                            st.session_state[
+                                "planner_credit_shortfall_options"
+                            ] = shortfall_options
+                            if len(shortfall_options) > 1:
+                                answer_text += (
+                                    "\n\n我整理了多套保留必修的替代方案，"
+                                    "請從下方選擇一套繼續調整。"
+                                )
+                            elif shortfall_options:
+                                answer_text += (
+                                    "\n\n目前只找到一套保留必修的替代方案，"
+                                    "請從下方選擇後繼續調整。"
+                                )
+                            else:
+                                answer_text += (
+                                    "\n\n目前開課資料無法組成其他符合必修條件的方案。"
+                                    "你可以確認目標學分、偏好時段及課程資料是否需要調整。"
+                                )
                     else:
+                        st.session_state["planner_credit_shortfall_options"] = []
                         st.session_state["planner_ai_courses"] = ai_courses
                         st.session_state["planner_ai_required_course_ids"] = (
                             required_course_ids
@@ -939,6 +1032,20 @@ if question:
                             "我已依照你的條件整理出課表草案，"
                             "請檢查下方表格並調整。"
                         )
+                        selected_courses = [
+                            course
+                            for course in ai_courses
+                            if course.get("offering_id") in offering_ids
+                        ]
+                        if required_course_preference_conflicts(
+                            selected_courses,
+                            required_course_ids,
+                            preferred_time_slots,
+                        ):
+                            answer_text += (
+                                "\n\n注意：部分必修課的上課時間與你的偏好時段重疊；"
+                                "下方會列出課程資料。"
+                            )
 
     st.session_state["chat_history"].append({
         "role": "assistant",
@@ -946,6 +1053,80 @@ if question:
     })
     with st.chat_message("assistant"):
         st.markdown(answer_text)
+
+if st.session_state.get("planner_credit_shortfall_options"):
+    st.markdown("### 可選的替代課表方案")
+    st.caption(
+        "每套方案都保留已確認的必修課；學分未達目標時會標明差額。"
+        "選用後仍可調整課程，未達目標的方案不能直接確認加入週課表。"
+    )
+    shortfall_required_ids = st.session_state.get(
+        "planner_ai_required_course_ids",
+        [],
+    )
+    for option_index, option in enumerate(
+        st.session_state["planner_credit_shortfall_options"]
+    ):
+        option_courses = option["courses"]
+        option_credits = option["credits"]
+        target = st.session_state["planner_guided_profile"].get(
+            "target_credits",
+            0,
+        )
+        if target and option_credits < target:
+            credit_status = "尚差 " + str(target - option_credits) + " 學分"
+        else:
+            credit_status = "已達學分目標"
+        with st.container(border=True):
+            st.markdown(
+                "#### 方案 "
+                + str(option_index + 1)
+                + "｜"
+                + str(option_credits)
+                + " 學分｜"
+                + credit_status
+            )
+            show_required_preference_conflicts(
+                option_courses,
+                shortfall_required_ids,
+                preferred_time_slots,
+            )
+            option_rows, _, _, unscheduled_courses = schedule_plan_week_grid(
+                option_courses
+            )
+            st.dataframe(
+                option_rows,
+                width="stretch",
+                hide_index=True,
+                alt="替代課表方案 " + str(option_index + 1),
+                key="planner_shortfall_grid_" + str(option_index),
+                height=360,
+            )
+            if unscheduled_courses:
+                st.warning(
+                    "有課程時間資料不完整，無法完整顯示："
+                    + "、".join(
+                        str(course.get("course_name", "未提供"))
+                        for course in unscheduled_courses
+                    )
+                )
+            if st.button(
+                "採用方案 " + str(option_index + 1) + " 並繼續調整",
+                key="planner_shortfall_choose_" + str(option_index),
+                type="primary" if option_index == 0 else "secondary",
+            ):
+                next_row_id = st.session_state["planner_draft_next_row_id"]
+                st.session_state["planner_draft_rows"] = []
+                for course in option_courses:
+                    st.session_state["planner_draft_rows"].append({
+                        "row_id": next_row_id,
+                        "offering_id": course["offering_id"],
+                    })
+                    next_row_id += 1
+                st.session_state["planner_draft_next_row_id"] = next_row_id
+                st.session_state["planner_draft_created"] = True
+                st.session_state["planner_credit_shortfall_options"] = []
+                st.rerun()
 
 if st.session_state.get("planner_draft_created"):
     st.markdown("### 課表草案（可調整）")
@@ -1001,6 +1182,11 @@ if st.session_state.get("planner_draft_created"):
             [],
         )
         if course_id not in required_course_ids
+    )
+    show_required_preference_conflicts(
+        selected_draft_courses,
+        required_course_ids,
+        preferred_time_slots,
     )
     completed_course_ids = completed_course_ids_from_profile(
         guided_profile,
