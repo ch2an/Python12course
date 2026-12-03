@@ -1447,6 +1447,3484 @@
 
     }
   ],
+  "college_curricula": [
+    {
+      "college": "工學院",
+      "program": "工學院學士班",
+      "admission_year": 114,
+      "minimum_graduation_credits": 128,
+      "credit_categories": [
+        {
+          "name": "共同必修",
+          "minimum_credits": 25,
+          "maximum_credits": 25
+        },
+        {
+          "name": "院必修",
+          "minimum_credits": 30,
+          "maximum_credits": 30
+        },
+        {
+          "name": "領域必、選修",
+          "minimum_credits": 53,
+          "maximum_credits": 59
+        },
+        {
+          "name": "其他選修",
+          "minimum_credits": 8,
+          "maximum_credits": 14
+        }
+      ],
+      "common_requirements": [
+        {
+          "name": "國文",
+          "credits": 5,
+          "details": "一年級共5學分。"
+        },
+        {
+          "name": "外文",
+          "credits": 6,
+          "details": "一年級上、下學期各3學分。可選本系大一英文工程課程、英文系其他英文課程，或語言中心同一第二外語課程；以上均須取得6學分。"
+        },
+        {
+          "name": "體育課程",
+          "credits": 0,
+          "details": "一年級上、下學期、二年級上、下學期及三年級上學期。"
+        },
+        {
+          "name": "服務學習課程",
+          "credits": 0,
+          "details": "一年級上學期及另列未指定學期各0學分。"
+        },
+        {
+          "name": "通識課程",
+          "credits": 14,
+          "course_ids": ["CC0424"],
+          "details": "必須修習「社會參與之學術與探求 CC0424」。"
+        }
+      ],
+      "course_requirements": [
+        {
+          "term": "一年級上學期",
+          "name": "微積分",
+          "course_ids": ["MA1003"],
+          "credits": 3
+        },
+        {
+          "term": "一年級上學期",
+          "name": "普通化學",
+          "course_ids": ["EG1003"],
+          "credits": 3
+        },
+        {
+          "term": "一年級上學期",
+          "name": "工程科技導論",
+          "course_ids": ["EI1101"],
+          "credits": 2
+        },
+        {
+          "term": "一年級上學期",
+          "name": "工程程式設計",
+          "course_ids": ["EG1001"],
+          "credits": 3
+        },
+        {
+          "term": "一年級下學期",
+          "name": "微積分",
+          "course_ids": ["MA1004"],
+          "credits": 3
+        },
+        {
+          "term": "一年級下學期",
+          "name": "普通物理擇一",
+          "course_ids": ["PH1036", "PH1040"],
+          "credits": 3,
+          "note": "普通物理 A PH1036 或普通物理 C PH1040。"
+        },
+        {
+          "term": "一年級下學期",
+          "name": "普通物理實驗",
+          "course_ids": ["PH1024"],
+          "credits": 1
+        },
+        {
+          "term": "二年級上學期",
+          "name": "專題製作 I",
+          "course_ids": ["EI2101"],
+          "credits": 1
+        },
+        {
+          "term": "二年級下學期",
+          "name": "專題製作 II",
+          "course_ids": ["EI2202"],
+          "credits": 1
+        },
+        {
+          "term": "三年級",
+          "name": "工程倫理與專業倫理課程選項",
+          "course_ids": ["EG4002", "CH3062", "ME4110", "GS2003", "GS3355", "GS4530"],
+          "credits": 2,
+          "note": "原表合列2學分，課程選項及替代方式依原表與注意事項辦理。"
+        },
+        {
+          "term": "三年級",
+          "name": "工程統計學",
+          "course_ids": ["EG2001"],
+          "credits": 3,
+          "note": "修習校內相關統計課程須事前填寫必修課程抵修申請表並經審核。"
+        },
+        {
+          "term": "三年級上學期",
+          "name": "專題製作 III",
+          "course_ids": ["EI3101"],
+          "credits": 1
+        },
+        {
+          "term": "三年級下學期",
+          "name": "專題製作 IV",
+          "course_ids": ["EI3202"],
+          "credits": 1
+        },
+        {
+          "term": "二、三年級",
+          "name": "社會實踐專題 I",
+          "course_ids": ["EI3103"],
+          "credits": 3
+        },
+        {
+          "term": "三年級",
+          "name": "社會實踐專題 II",
+          "course_ids": ["EI3104"],
+          "credits": 3,
+          "note": "須先修畢社會實踐專題 I；符合指定學分學程證明者可免修或以相似內容課程抵修。"
+        },
+        {
+          "term": "四年級",
+          "name": "畢業專題",
+          "course_ids": ["EI4301"],
+          "credits": 3
+        }
+      ],
+      "specialization_areas": [
+        {
+          "name": "智慧機械",
+          "credits": 55,
+          "appendix_url": "https://pdc.adm.ncu.edu.tw/static/file/19/1019/img/310/692619762.pdf"
+        },
+        {
+          "name": "能源材料",
+          "credits": 53,
+          "appendix_url": "https://pdc.adm.ncu.edu.tw/static/file/19/1019/img/310/164713556.pdf"
+        },
+        {
+          "name": "永續防災",
+          "credits": 59,
+          "appendix_url": "https://pdc.adm.ncu.edu.tw/static/file/19/1019/img/310/463142222.pdf"
+        },
+        {
+          "name": "綠色科技",
+          "credits": 56,
+          "appendix_url": "https://pdc.adm.ncu.edu.tw/static/file/19/1019/img/310/718632014.pdf"
+        }
+      ],
+      "other_electives": {
+        "minimum_credits": 8,
+        "maximum_credits": 14,
+        "optional_second_specialization": {
+          "required_credits": 12,
+          "elective_credits": 9,
+          "total_credits": 21,
+          "details": "可從四個領域選擇第二領域；修習必修12學分及選修9學分，取得主修跨領域證明。"
+        }
+      },
+      "design_thinking": {
+        "minimum_credits": 2,
+        "course_ids": ["ME5209", "EG5011", "GS3064", "IP2004", "GS4504"],
+        "note": "未列於清單的相關課程依課程抵修程序辦理。"
+      },
+      "notes": [
+        "本資料適用於114學年度入學新生；目前未確認是否沿用至115學年度，不應自動視為115學年度規定。",
+        "各學分類別要求須與最低畢業學分128學分同時符合。",
+        "院必修原表總額為30學分；個別課程列值含重複或替代情形，依使用者核對資訊保留原表總額，不直接加總逐項列值。",
+        "領域必、選修須從四個專長領域擇一作為主修 A 領域；其他選修可自由選修或依辦法修習第二領域 B。",
+        "四個專長附表目前僅登錄原表所列總學分及官方來源，未逐項匯入附表課程清單。",
+        "進修英文取得的學分不列入本班畢業學分總數。",
+        "社會實踐專題 II 須先修畢社會實踐專題 I；完成指定學分學程者可依規定免修或抵修。"
+      ],
+      "sources": [
+        {
+          "name": "中央大學工學院學士班應修科目表（114學年度入學新生適用）",
+          "url": "https://pdc.adm.ncu.edu.tw/static/file/19/1019/img/310/521125979.pdf"
+        },
+        {
+          "name": "智慧機械專長附表",
+          "url": "https://pdc.adm.ncu.edu.tw/static/file/19/1019/img/310/692619762.pdf"
+        },
+        {
+          "name": "能源材料專長附表",
+          "url": "https://pdc.adm.ncu.edu.tw/static/file/19/1019/img/310/164713556.pdf"
+        },
+        {
+          "name": "永續防災專長附表",
+          "url": "https://pdc.adm.ncu.edu.tw/static/file/19/1019/img/310/463142222.pdf"
+        },
+        {
+          "name": "綠色科技專長附表",
+          "url": "https://pdc.adm.ncu.edu.tw/static/file/19/1019/img/310/718632014.pdf"
+        }
+      ]
+    },
+    {
+      "college": "理學院",
+      "program": "理學院學士班",
+      "admission_year": 114,
+      "minimum_graduation_credits": 128,
+      "credit_categories": [
+        {
+          "name": "班訂跨院選修",
+          "minimum_credits": 6,
+          "maximum_credits": null
+        },
+        {
+          "name": "第一領域專長必修與選修",
+          "minimum_credits": 31,
+          "maximum_credits": null
+        },
+        {
+          "name": "第二領域專長必修與選修",
+          "minimum_credits": 20,
+          "maximum_credits": null
+        }
+      ],
+      "common_requirements": [
+        {
+          "name": "國文",
+          "credits": 5,
+          "details": "一年級共5學分。"
+        },
+        {
+          "name": "外文",
+          "credits": 6,
+          "details": "一年級上、下學期各3學分；可選大一英文科學課程、英文系其他英文課程修滿6學分，或語言中心同一第二外語課程修滿6學分。"
+        },
+        {
+          "name": "體育課程",
+          "credits": 0,
+          "details": "一年級上、下學期、二年級上、下學期及三年級上學期。"
+        },
+        {
+          "name": "服務學習課程",
+          "credits": 0
+        },
+        {
+          "name": "通識課程",
+          "credits": 14,
+          "details": "含核心必修及選修科目；核心必修四大領域中至少修習一個領域。"
+        }
+      ],
+      "course_requirements": [
+        {
+          "term": "一年級上學期",
+          "name": "微積分",
+          "course_ids": ["MA1001"],
+          "credits": 4
+        },
+        {
+          "term": "一年級下學期",
+          "name": "微積分",
+          "course_ids": ["MA1002"],
+          "credits": 4
+        },
+        {
+          "term": "一年級上學期",
+          "name": "跨領域產業設計導論",
+          "course_ids": ["IS1001"],
+          "credits": 1
+        },
+        {
+          "term": "一年級下學期",
+          "name": "跨領域產業設計導論",
+          "course_ids": ["IS1002"],
+          "credits": 1
+        },
+        {
+          "term": "四年級下學期",
+          "name": "跨領域產業實習",
+          "course_ids": ["IS4001"],
+          "credits": 1
+        },
+        {
+          "term": "一年級下學期",
+          "name": "人工智慧程式入門",
+          "course_ids": ["BM1011"],
+          "credits": 3
+        },
+        {
+          "term": "一年級上學期",
+          "name": "普通物理 A",
+          "course_ids": ["PH1031"],
+          "credits": 3
+        },
+        {
+          "term": "一年級下學期",
+          "name": "普通物理 A",
+          "course_ids": ["PH1032"],
+          "credits": 3
+        },
+        {
+          "term": "一年級上學期",
+          "name": "普通化學 I",
+          "course_ids": ["CM1009"],
+          "credits": 3
+        },
+        {
+          "term": "一年級下學期",
+          "name": "普通化學 II",
+          "course_ids": ["CM1010"],
+          "credits": 3
+        },
+        {
+          "term": "一年級上學期",
+          "name": "普通生物學",
+          "course_ids": ["LS1013"],
+          "credits": 3
+        },
+        {
+          "term": "一年級下學期",
+          "name": "普通生物學",
+          "course_ids": ["LS1014"],
+          "credits": 3
+        },
+        {
+          "term": "一年級上學期",
+          "name": "普通物理實驗",
+          "course_ids": ["PH1003"],
+          "credits": 1
+        },
+        {
+          "term": "一年級上學期",
+          "name": "普通化學實驗",
+          "course_ids": ["CM1008"],
+          "credits": 1
+        },
+        {
+          "term": "一年級上學期",
+          "name": "普通生物學實驗",
+          "course_ids": ["LS1003"],
+          "credits": 1
+        }
+      ],
+      "selection_requirements": [
+        {
+          "name": "科學基礎課程",
+          "choose_count": 2,
+          "options": [
+            {
+              "name": "普通物理 A",
+              "course_ids": ["PH1031", "PH1032"],
+              "credits": 12
+            },
+            {
+              "name": "普通化學 I／II",
+              "course_ids": ["CM1009", "CM1010"],
+              "credits": 12
+            },
+            {
+              "name": "普通生物學",
+              "course_ids": ["LS1013", "LS1014"],
+              "credits": 12
+            }
+          ],
+          "note": "三門課各含上、下學期，每學期3學分；擇二修習。"
+        },
+        {
+          "name": "科學基礎實驗",
+          "choose_count": 1,
+          "options": [
+            {
+              "name": "普通物理實驗",
+              "course_ids": ["PH1003"],
+              "credits": 1
+            },
+            {
+              "name": "普通化學實驗",
+              "course_ids": ["CM1008"],
+              "credits": 1
+            },
+            {
+              "name": "普通生物學實驗",
+              "course_ids": ["LS1003"],
+              "credits": 1
+            }
+          ],
+          "note": "三門實驗課擇一修習。"
+        }
+      ],
+      "cross_college_electives": {
+        "minimum_credits": 6,
+        "select_one_college": true,
+        "term": "原表未指定修課學期",
+        "colleges": [
+          {
+            "name": "管理學院",
+            "courses": [
+              {
+                "name": "企業概論",
+                "course_ids": ["KM1021"],
+                "credits": 3
+              },
+              {
+                "name": "經濟學",
+                "course_ids": ["MT1011"],
+                "credits": 3
+              },
+              {
+                "name": "經濟學",
+                "course_ids": ["MT1012"],
+                "credits": 3
+              },
+              {
+                "name": "會計學",
+                "course_ids": ["MT1031"],
+                "credits": 3
+              },
+              {
+                "name": "會計學",
+                "course_ids": ["MT1032"],
+                "credits": 3
+              },
+              {
+                "name": "統計學",
+                "course_ids": ["MT2041"],
+                "credits": 3
+              },
+              {
+                "name": "統計學",
+                "course_ids": ["MT2042"],
+                "credits": 3
+              }
+            ]
+          },
+          {
+            "name": "工學院",
+            "courses": [
+              {
+                "name": "應用力學",
+                "course_ids": ["CE1005"],
+                "credits": 3
+              },
+              {
+                "name": "工程材料概論",
+                "course_ids": ["CE2005"],
+                "credits": 3
+              },
+              {
+                "name": "動力學",
+                "course_ids": ["ME2013"],
+                "credits": 3
+              },
+              {
+                "name": "材料科學",
+                "course_ids": ["ME2051"],
+                "credits": 3
+              },
+              {
+                "name": "材料工程概論",
+                "course_ids": ["CH1023"],
+                "credits": 3
+              }
+            ]
+          },
+          {
+            "name": "資電學院",
+            "courses": [
+              {
+                "name": "電路學 I",
+                "course_ids": ["EE2002"],
+                "credits": 3
+              },
+              {
+                "name": "電路學 II",
+                "course_ids": ["EE2011"],
+                "credits": 3
+              },
+              {
+                "name": "電子學 I",
+                "course_ids": ["EE2001"],
+                "credits": 3
+              },
+              {
+                "name": "電子學 II",
+                "course_ids": ["EE2009"],
+                "credits": 3
+              },
+              {
+                "name": "計算機概論 I",
+                "course_ids": ["CE1001"],
+                "credits": 3
+              },
+              {
+                "name": "資訊作業 I",
+                "course_ids": ["CO3007"],
+                "credits": 3
+              },
+              {
+                "name": "資訊作業 II",
+                "course_ids": ["CO3008"],
+                "credits": 3
+              },
+              {
+                "name": "訊號與系統",
+                "course_ids": ["CO3004"],
+                "credits": 3
+              }
+            ]
+          },
+          {
+            "name": "地科學院",
+            "courses": [
+              {
+                "name": "大氣科學入門",
+                "course_ids": ["AP1011"],
+                "credits": 3
+              },
+              {
+                "name": "大氣物理學 I",
+                "course_ids": ["AP3044"],
+                "credits": 3
+              },
+              {
+                "name": "大氣物理學 II",
+                "course_ids": ["AP4013"],
+                "credits": 3
+              },
+              {
+                "name": "普通地質學",
+                "course_ids": ["GP2031"],
+                "credits": 2
+              },
+              {
+                "name": "地球系統科學導論",
+                "course_ids": ["AP1010", "GP1010"],
+                "credits": 2,
+                "note": "原表以 AP1010／GP1010 並列。"
+              },
+              {
+                "name": "遙測影像應用於環境災害概論",
+                "course_ids": ["AP3080"],
+                "credits": 2
+              },
+              {
+                "name": "全球環境變遷概論",
+                "course_ids": ["CC2017"],
+                "credits": 2
+              },
+              {
+                "name": "構造地質學導論",
+                "course_ids": ["GP2004"],
+                "credits": 2
+              }
+            ]
+          }
+        ]
+      },
+      "specialization_requirements": {
+        "first_domain_minimum_credits": 31,
+        "second_domain_minimum_credits": 20,
+        "domain_course_lists_provided": false
+      },
+      "double_major_requirements": {
+        "required_course_ids": [
+          "MA1001",
+          "MA1002",
+          "PH1031",
+          "PH1032",
+          "CM1009",
+          "CM1010",
+          "PH1003",
+          "CM1008"
+        ],
+        "interdisciplinary_course_ids": ["IS1001", "IS1002", "IS4001"],
+        "maximum_science_domains": 2,
+        "first_domain_required_credits": {
+          "minimum": 24,
+          "chemistry_minimum": 27,
+          "chemistry_maximum": 29
+        },
+        "second_domain_required_credits": {
+          "minimum": 12,
+          "maximum": 16
+        },
+        "notes": [
+          "雙主修須修習並通過微積分、普通物理 A、普通化學 I／II、普通物理實驗及普通化學實驗。",
+          "大一至大三期間分別修畢跨領域產業相關課程；原表另列跨領域產業設計導論與跨領域產業實習。",
+          "雙主修規定依本校學生修讀雙主修辦法辦理。"
+        ]
+      },
+      "specialization_areas": [],
+      "notes": [
+        "本資料依使用者提供的理學院學士班114學年度入學規章文字整理；未提供官方網址。",
+        "共同科目修習及其他畢業條件依應修科目表注意事項辦理。",
+        "第一、第二領域專長的具體領域名稱及各領域課程清單未包含在提供文字中，故未推測或補列。",
+        "核心通識四大領域名稱未提供；僅記錄至少修習一個領域的規定。",
+        "進修英文取得的學分不列入本班畢業學分總數。",
+        "班訂跨院選修須從管理學院、工學院、資電學院或地科學院擇一學院，修滿至少6學分。"
+      ],
+      "sources": [
+        {
+          "name": "使用者提供之理學院學士班應修科目表文字（114學年度入學新生適用）",
+          "source_type": "user_provided"
+        }
+      ]
+    },
+    {
+      "college": "資訊電機學院",
+      "program": "資訊電機學院學士班",
+      "admission_year": 114,
+      "minimum_graduation_credits": 128,
+      "credit_categories": [
+        {
+          "name": "共同必修",
+          "minimum_credits": 25,
+          "maximum_credits": 25
+        },
+        {
+          "name": "院訂必修",
+          "minimum_credits": 25,
+          "maximum_credits": 25
+        },
+        {
+          "name": "院訂必選",
+          "minimum_credits": 6,
+          "maximum_credits": null
+        }
+      ],
+      "common_requirements": [
+        {
+          "name": "國文",
+          "credits": 5,
+          "details": "一年級共5學分。"
+        },
+        {
+          "name": "外文",
+          "credits": 6,
+          "details": "一年級上、下學期各3學分；必修大一英文工程課群。"
+        },
+        {
+          "name": "體育課程",
+          "credits": 0,
+          "details": "一年級上、下學期、二年級上、下學期及三年級上學期。"
+        },
+        {
+          "name": "服務學習課程",
+          "credits": 0,
+          "details": "一年級上、下學期各0學分。"
+        },
+        {
+          "name": "通識課程",
+          "credits": 14,
+          "details": "含核心必修及選修科目；核心必修四大領域中至少修習一個領域。"
+        }
+      ],
+      "course_requirements": [
+        {
+          "term": "一年級上學期",
+          "name": "微積分",
+          "course_ids": ["MA1003"],
+          "credits": 3
+        },
+        {
+          "term": "一年級下學期",
+          "name": "微積分",
+          "course_ids": ["MA1004"],
+          "credits": 3
+        },
+        {
+          "term": "一年級上學期",
+          "name": "資電工程概論",
+          "course_ids": ["IP1001"],
+          "credits": 2
+        },
+        {
+          "term": "一年級上、下學期（原表合列）",
+          "name": "線性代數",
+          "course_ids": ["EE1009", "CO1007", "CE2005"],
+          "credits": 3,
+          "note": "依原表並列課號記錄。"
+        },
+        {
+          "term": "一、二年級（原表合列）",
+          "name": "數位系統導論",
+          "course_ids": ["EE2016", "CO1002", "CE2008"],
+          "credits": 3,
+          "note": "依原表並列課號記錄。"
+        },
+        {
+          "term": "一、二年級（原表合列）",
+          "name": "數位邏輯實驗／數位系統實驗",
+          "course_ids": ["EE1006", "CO1006", "CE2010"],
+          "credits": 1,
+          "note": "依原表並列課號記錄。"
+        },
+        {
+          "term": "一年級上學期",
+          "name": "計算機概論 I 及計算機概論實習 I",
+          "course_ids": ["EE1003", "CO1001", "CE1001", "EE1007", "CO1005", "CE1003"],
+          "course_count": 2,
+          "credits": 4,
+          "note": "兩門課合計4學分；原表並列課號。"
+        },
+        {
+          "term": "二至四年級（原表合列）",
+          "name": "資電專題實作（I）",
+          "course_ids": ["IP2001"],
+          "credits": 3
+        },
+        {
+          "term": "二至四年級（原表合列）",
+          "name": "資電專題實作（II）",
+          "course_ids": ["IP2002"],
+          "credits": 3
+        },
+        {
+          "term": "一年級下學期至二年級上學期（原表合列）",
+          "name": "電路學 I",
+          "course_ids": ["EE2002", "CO2001"],
+          "credits": 3
+        },
+        {
+          "term": "一年級下學期至二年級上學期（原表合列）",
+          "name": "工程數學—微分方程",
+          "course_ids": ["EE1010", "CO2011"],
+          "credits": 3
+        },
+        {
+          "term": "二年級上學期",
+          "name": "離散數學",
+          "course_ids": ["CE2003"],
+          "credits": 3
+        },
+        {
+          "term": "一、二年級（原表合列）",
+          "name": "計算機概論 II 及計算機概論實習 II",
+          "course_ids": ["CE1002", "CE1004"],
+          "course_count": 2,
+          "credits": 4,
+          "note": "兩門課合計4學分。"
+        }
+      ],
+      "selection_requirements": [
+        {
+          "name": "院訂必選",
+          "minimum_choices": 2,
+          "minimum_credits": 6,
+          "options": [
+            {
+              "name": "電路學 I",
+              "course_ids": ["EE2002", "CO2001"],
+              "credits": 3
+            },
+            {
+              "name": "工程數學—微分方程",
+              "course_ids": ["EE1010", "CO2011"],
+              "credits": 3
+            },
+            {
+              "name": "離散數學",
+              "course_ids": ["CE2003"],
+              "credits": 3
+            },
+            {
+              "name": "計算機概論 II 及計算機概論實習 II",
+              "course_ids": ["CE1002", "CE1004"],
+              "course_count": 2,
+              "credits": 4
+            }
+          ],
+          "note": "至少選定2門課、修滿6學分；原表所列計算機概論 II 與實習 II 兩門合計4學分。"
+        }
+      ],
+      "program_requirements": [
+        "申請並修習通過「創意與創業學分學程」始得畢業。"
+      ],
+      "specialization_areas": [],
+      "notes": [
+        "本資料依使用者提供的114學年度入學規章文字整理；官方應修科目表頁以圖片呈現。",
+        "其他畢業學分可跨院自由選修；學生應修共同必修、院訂必修、院訂必選、專長領域應修及創意與創業學分學程。",
+        "電路學 I、工程數學—微分方程為電機、通訊專長必修課程；離散數學、計算機概論 II 及計算機概論實習 II 為資訊、網路專長必修課程。",
+        "依本院各系等同課程對照表，等同課程重複修讀者不列入畢業學分。",
+        "至少須修畢單一專長領域之必選修課程；各專長領域課程清單及附表未包含在提供文字中，故未推測或補列。",
+        "選修進修英文取得的學分列入本班畢業學分總數。"
+      ],
+      "sources": [
+        {
+          "name": "應修科目表－國立中央大學資訊電機學院不分系學士班",
+          "url": "https://www.ipeecs.ncu.edu.tw/basic-info/rule/graduate/",
+          "checked_at": "2026-12-03",
+          "note": "官方頁面以圖片呈現；114學年度課程明細依使用者提供文字登錄。"
+        },
+        {
+          "name": "使用者提供之資訊電機學院學士班應修科目表文字（114學年度入學新生適用）",
+          "source_type": "user_provided"
+        }
+      ]
+    }
+  ],
+  "graduate_curricula": [
+    {
+      "department": "會計研究所",
+      "program": "ERP碩士在職專班",
+      "document_title": "國立中央大學會計研究所 ERP 碩士在職專班研究生課程表",
+      "admission_year": 109,
+      "updated_at_roc": "114/12/17",
+      "required_credits": 18,
+      "elective_credits": 21,
+      "minimum_course_credits": 39,
+      "required_courses": [
+        {
+          "name": "財務會計",
+          "credits": 3
+        },
+        {
+          "name": "管理會計",
+          "credits": 3
+        },
+        {
+          "name": "ERP財務會計模組(I)",
+          "credits": 3
+        },
+        {
+          "name": "ERP管理會計模組(I)",
+          "credits": 3
+        },
+        {
+          "name": "論文研究(I)",
+          "credits": 3
+        },
+        {
+          "name": "論文研究(II)",
+          "credits": 3
+        }
+      ],
+      "elective_requirements": [
+        {
+          "category": "會計相關課程",
+          "minimum_credits": 9,
+          "courses": [
+            {
+              "name": "審計理論與實務",
+              "credits": 3
+            },
+            {
+              "name": "財務管理",
+              "credits": 3
+            },
+            {
+              "name": "企業模式創新",
+              "credits": 3
+            },
+            {
+              "name": "會計個案研討 I",
+              "credits": 2
+            },
+            {
+              "name": "會計個案研討 II",
+              "credits": 1
+            },
+            {
+              "name": "國際金融專題",
+              "credits": 2
+            },
+            {
+              "name": "資料分析",
+              "credits": 1
+            },
+            {
+              "name": "審計個案研討",
+              "credits": 1
+            },
+            {
+              "name": "財經個案研討",
+              "credits": 1
+            },
+            {
+              "name": "公司理財",
+              "credits": 1
+            },
+            {
+              "name": "會計資訊系統個案研討",
+              "credits": 1
+            },
+            {
+              "name": "資本市場專題研討",
+              "credits": 1
+            },
+            {
+              "name": "永續會計",
+              "credits": 2
+            }
+          ],
+          "course_choice_groups": [
+            {
+              "name": "第二學期起擇一",
+              "minimum_courses": 1,
+              "credits_per_course": 2,
+              "course_names": [
+                "管理經濟學",
+                "金融衍生物",
+                "行為財務",
+                "金融機構與風險管理",
+                "國際財務管理"
+              ],
+              "note": "自入學起第二學期選修一門。"
+            }
+          ],
+          "notes": [
+            "其他會計所不定期開設之選修課程亦列於原表。"
+          ]
+        },
+        {
+          "category": "ERP相關課程",
+          "minimum_credits": 9,
+          "courses": [
+            {
+              "name": "企業資源規劃(TERP)",
+              "credits": 3
+            },
+            {
+              "name": "ERP財務會計模組(I)",
+              "credits": 3
+            },
+            {
+              "name": "ERP管理會計模組(II)",
+              "credits": 3
+            },
+            {
+              "name": "商業智慧",
+              "credits": 3
+            },
+            {
+              "name": "企業資源規劃導論",
+              "credits": 3
+            },
+            {
+              "name": "ERP生產管理與製造(I)",
+              "credits": 2
+            },
+            {
+              "name": "ERP生產管理與製造(II)",
+              "credits": 2
+            },
+            {
+              "name": "ERP材料採購",
+              "credits": 1
+            },
+            {
+              "name": "ERP人力資源管理",
+              "credits": 1
+            }
+          ]
+        }
+      ],
+      "notes": [
+        "選修至少21學分，其中會計相關課程至少9學分、ERP相關課程至少9學分。",
+        "課程視實際開課情形調整。",
+        "資料依109學年入學適用、114年12月17日更新之修業辦法整理。"
+      ],
+      "sources": [
+        {
+          "name": "會計所ERP專班修業辦法(109學年入學適用_1141217更新).pdf",
+          "source_type": "user_provided"
+        }
+      ]
+    },
+    {
+      "department": "產業經濟研究所",
+      "program": "產業經濟碩士班",
+      "document_title": "國立中央大學產業經濟研究所產業經濟碩士班必修及選修科目表",
+      "admission_year": 114,
+      "applicable_admission_years": "114學年度(含)以後入學生",
+      "required_credits": 16,
+      "elective_credits": 17,
+      "minimum_course_credits": 33,
+      "required_courses": [
+        {
+          "name": "產業經濟學（一）",
+          "credits": 3
+        },
+        {
+          "name": "產業經濟學（二）",
+          "credits": 3
+        },
+        {
+          "name": "數量方法（一）",
+          "credits": 3
+        },
+        {
+          "name": "個體經濟學（一）",
+          "credits": 3
+        },
+        {
+          "name": "產業經濟專題討論（一）",
+          "credits": 1
+        },
+        {
+          "name": "產業經濟專題討論（二）",
+          "credits": 1
+        },
+        {
+          "name": "產業經濟專題討論（三）",
+          "credits": 1
+        },
+        {
+          "name": "產業經濟專題討論（四）",
+          "credits": 1
+        }
+      ],
+      "elective_requirements": [
+        {
+          "category": "必選學分",
+          "minimum_credits": 6,
+          "courses": [
+            {
+              "name": "賽局理論（二）",
+              "credits": 3
+            },
+            {
+              "name": "賽局理論（三）",
+              "credits": 3
+            },
+            {
+              "name": "國際貿易",
+              "credits": 3
+            }
+          ]
+        },
+        {
+          "category": "選修學分",
+          "minimum_credits": 11,
+          "courses": [
+            {
+              "name": "動態經濟（一）、（二）",
+              "credits": 3
+            },
+            {
+              "name": "管制經濟（一）、（二）",
+              "credits": 3
+            },
+            {
+              "name": "數量方法（二）",
+              "credits": 3
+            },
+            {
+              "name": "應用計量分析",
+              "credits": 3
+            },
+            {
+              "name": "技術進步與產業發展（一）、（二）",
+              "credits": 3
+            },
+            {
+              "name": "經濟發展（一）、（二）",
+              "credits": 3
+            },
+            {
+              "name": "經濟發展與產業變遷（一）、（二）",
+              "credits": 3
+            },
+            {
+              "name": "國際金融與直接投資",
+              "credits": 3
+            },
+            {
+              "name": "高科技產業分析（一）、（二）、（三）",
+              "credits": 3
+            },
+            {
+              "name": "應用計量研究",
+              "credits": 2
+            },
+            {
+              "name": "應用計量專題",
+              "credits": 2
+            },
+            {
+              "name": "國際貿易",
+              "credits": 2
+            },
+            {
+              "name": "多國籍企業",
+              "credits": 2
+            },
+            {
+              "name": "其它選修課",
+              "credits": null
+            }
+          ]
+        }
+      ],
+      "notes": [
+        "畢業學分33學分：必修16學分、必選6學分、選修11學分。",
+        "修業規定適用於114學年度(含)以後入學生。",
+        "課程視實際開課情形調整；原表「其它選修課」未標示學分。"
+      ],
+      "sources": [
+        {
+          "name": "修業辦法(適用於114學年度(含)以後入學生).pdf",
+          "source_type": "user_provided"
+        }
+      ]
+    },
+    {
+      "department": "產業經濟研究所",
+      "program": "產業經濟博士班",
+      "document_title": "國立中央大學產業經濟研究所博士班修課及選修科目表",
+      "admission_year": 114,
+      "applicable_admission_years": "114學年度(含)以後入學生",
+      "required_credits": 19,
+      "elective_credits": 15,
+      "minimum_course_credits": 34,
+      "required_courses": [
+        {
+          "name": "產業經濟學（一）",
+          "credits": 3
+        },
+        {
+          "name": "公司法",
+          "course_ids": ["IE5001"],
+          "credits": 3
+        },
+        {
+          "name": "公平交易法（一）",
+          "credits": 3
+        },
+        {
+          "name": "法律經濟分析",
+          "credits": 3
+        },
+        {
+          "name": "金融科技法制與監理專題",
+          "credits": 3
+        },
+        {
+          "name": "產業經濟專題討論（一）",
+          "credits": 1
+        },
+        {
+          "name": "產業經濟專題討論（二）",
+          "credits": 1
+        },
+        {
+          "name": "產業經濟專題討論（三）",
+          "credits": 1
+        },
+        {
+          "name": "產業經濟專題討論（四）",
+          "credits": 1
+        }
+      ],
+      "elective_requirements": [
+        {
+          "category": "必選學分",
+          "minimum_credits": 9,
+          "courses": [
+            {
+              "name": "破產法",
+              "credits": 3
+            },
+            {
+              "name": "證券交易法",
+              "credits": 3
+            },
+            {
+              "name": "重整法",
+              "credits": 3
+            },
+            {
+              "name": "智慧財產權法（一）",
+              "credits": 3
+            },
+            {
+              "name": "法律研究方法與論文寫作",
+              "credits": null
+            },
+            {
+              "name": "網路法",
+              "credits": null
+            },
+            {
+              "name": "英美法導論",
+              "credits": null
+            }
+          ]
+        },
+        {
+          "category": "選修學分",
+          "minimum_credits": 6,
+          "courses": [
+            {
+              "name": "智慧財產權法（二）",
+              "credits": 3
+            },
+            {
+              "name": "電信法與資訊法",
+              "credits": 3
+            },
+            {
+              "name": "通訊傳播法（一）",
+              "credits": 3
+            },
+            {
+              "name": "科技法與科技政策",
+              "credits": 3
+            },
+            {
+              "name": "資訊隱私專題",
+              "credits": 3
+            },
+            {
+              "name": "國際貿易規範",
+              "credits": 3
+            },
+            {
+              "name": "消費者保護法",
+              "credits": 3
+            },
+            {
+              "name": "民法",
+              "credits": 3
+            },
+            {
+              "name": "法律學導論",
+              "credits": 2
+            },
+            {
+              "name": "其他選修課",
+              "credits": null
+            }
+          ]
+        }
+      ],
+      "notes": [
+        "畢業學分34學分：必修19學分、必選9學分、選修6學分。",
+        "修業規定適用於114學年度(含)以後入學生。",
+        "必選與選修表中未標示學分的課目以null保留，未推測學分。",
+        "來源另含指導教授指導學生人數規定；本筆以應修課程與學分整理為主。"
+      ],
+      "sources": [
+        {
+          "name": "修業辦法(適用於114學年度(含)以後入學生).pdf",
+          "source_type": "user_provided"
+        }
+      ]
+    }
+  ],
+  "minor_curricula": [
+    {
+      "college": "理學院",
+      "department": "數學系",
+      "program": "數學科學組輔系",
+      "admission_year": 115,
+      "minimum_credits_after_waivers": 23,
+      "total_listed_credits": 53,
+      "required_courses": [
+        {
+          "course_id": "MA2007",
+          "name": "線性代數 I",
+          "credits": 3
+        },
+        {
+          "course_id": "MA2008",
+          "name": "線性代數 II",
+          "credits": 3
+        },
+        {
+          "course_id": "MA2045",
+          "name": "高等微積分 I",
+          "credits": 4
+        },
+        {
+          "course_id": "MA2046",
+          "name": "高等微積分 II",
+          "credits": 4
+        }
+      ],
+      "elective_courses": [
+        {
+          "course_id": "MA2025",
+          "name": "代數 I",
+          "credits": 3
+        },
+        {
+          "course_id": "MA2026",
+          "name": "代數 II",
+          "credits": 3
+        },
+        {
+          "course_id": "MA2041",
+          "name": "微分方程 I",
+          "credits": 3
+        },
+        {
+          "course_id": "MA2042",
+          "name": "微分方程 II",
+          "credits": 3
+        },
+        {
+          "course_id": "MA2021",
+          "name": "機率論",
+          "credits": 3
+        },
+        {
+          "course_id": "MA3015",
+          "name": "複變與數論 I",
+          "credits": 3
+        },
+        {
+          "course_id": "MA2051",
+          "name": "程式語言及其應用",
+          "credits": 3
+        },
+        {
+          "course_id": "MA3025",
+          "name": "數理統計 I",
+          "credits": 3
+        },
+        {
+          "course_id": "MA2047",
+          "name": "高等微積分 III",
+          "credits": 3
+        },
+        {
+          "course_id": "MA3034",
+          "name": "離散數學 I",
+          "credits": 3
+        },
+        {
+          "course_id": "MA4005",
+          "name": "幾何學 I",
+          "credits": 3
+        },
+        {
+          "course_id": "MA3036",
+          "name": "近世代數",
+          "credits": 3
+        },
+        {
+          "course_id": "MA3003",
+          "name": "拓樸學",
+          "credits": 3
+        }
+      ],
+      "notes": [
+        "科目名稱相同者以在數學系修習為限。"
+      ],
+      "sources": [
+        {
+          "name": "中央大學理學院數學系數學科學組輔系科目表（115學年度適用）",
+          "url": "https://pdc.adm.ncu.edu.tw/static/file/19/1019/img/420/421217343.pdf",
+          "checked_at": "2026-12-03",
+          "note": "必修4門共14學分；表列選修13門共39學分；免修後至少修習23學分。"
+        }
+      ]
+    },
+    {
+      "college": "理學院",
+      "department": "數學系",
+      "program": "計算與資料科學組輔系",
+      "admission_year": 115,
+      "minimum_credits_after_waivers": 21,
+      "total_listed_credits": 54,
+      "required_courses": [
+        {
+          "course_id": "MA2007",
+          "name": "線性代數 I",
+          "credits": 3
+        },
+        {
+          "course_id": "MA2008",
+          "name": "線性代數 II",
+          "credits": 3
+        },
+        {
+          "course_id": "MA2049",
+          "name": "分析導論 I",
+          "credits": 3
+        },
+        {
+          "course_id": "MA2050",
+          "name": "分析導論 II",
+          "credits": 3
+        }
+      ],
+      "elective_courses": [
+        {
+          "course_id": "MA1018",
+          "name": "科學計算導論",
+          "credits": 3
+        },
+        {
+          "course_id": "MA2021",
+          "name": "機率論",
+          "credits": 3
+        },
+        {
+          "course_id": "MA2030",
+          "name": "數值線性代數",
+          "credits": 3
+        },
+        {
+          "course_id": "MA3067",
+          "name": "數學建模",
+          "credits": 3
+        },
+        {
+          "course_id": "MA2011",
+          "name": "統計學",
+          "credits": 3
+        },
+        {
+          "course_id": "MA2044",
+          "name": "數值微分方程",
+          "credits": 3
+        },
+        {
+          "course_id": "MA2063",
+          "name": "最佳化方法與應用",
+          "credits": 3
+        },
+        {
+          "course_id": "MA3111",
+          "name": "數學影像處理",
+          "credits": 3
+        },
+        {
+          "course_id": "MA3121",
+          "name": "金融數學導論",
+          "credits": 3
+        },
+        {
+          "course_id": "MA3131",
+          "name": "資料科學導論",
+          "credits": 3
+        },
+        {
+          "course_id": "MA3103",
+          "name": "科學計算專題 I",
+          "credits": 3
+        },
+        {
+          "course_id": "MA3113",
+          "name": "影像處理專題 I",
+          "credits": 3
+        },
+        {
+          "course_id": "MA3123",
+          "name": "金融數學專題 I",
+          "credits": 3
+        },
+        {
+          "course_id": "MA3133",
+          "name": "資料科學專題 I",
+          "credits": 3
+        }
+      ],
+      "notes": [
+        "科目名稱相同者以在數學系修習為限。"
+      ],
+      "sources": [
+        {
+          "name": "中央大學理學院數學系計算與資料科學組輔系科目表（115學年度適用）",
+          "url": "https://pdc.adm.ncu.edu.tw/static/file/19/1019/img/420/287849811.pdf",
+          "checked_at": "2026-12-03",
+          "note": "必修4門共12學分；表列選修14門共42學分；免修後至少修習21學分。"
+        }
+      ]
+    },
+    {
+      "college": "理學院",
+      "department": "物理學系",
+      "program": "物理學系輔系",
+      "admission_year": 115,
+      "minimum_credits_after_waivers": 20,
+      "total_listed_credits": 59,
+      "listed_courses": [
+        {
+          "course_ids": ["PH1027"],
+          "name": "力學",
+          "credits": 4
+        },
+        {
+          "course_ids": ["PH1028"],
+          "name": "電磁學",
+          "credits": 4
+        },
+        {
+          "course_ids": ["PH1029", "PH1030"],
+          "name": "實驗物理與方法 I",
+          "credits": 12
+        },
+        {
+          "course_ids": ["PH2003", "PH2004"],
+          "name": "應用數學",
+          "credits": 6
+        },
+        {
+          "course_ids": ["PH2029", "PH2030"],
+          "name": "實驗物理與方法 II",
+          "credits": 12
+        },
+        {
+          "course_ids": ["PH3009"],
+          "name": "量子物理",
+          "credits": 3
+        },
+        {
+          "course_ids": ["PH3011"],
+          "name": "熱物理",
+          "credits": 3
+        },
+        {
+          "course_ids": ["PH3059"],
+          "name": "光學",
+          "credits": 3
+        },
+        {
+          "course_ids": ["PH3042"],
+          "name": "固態物理導論",
+          "credits": 3
+        },
+        {
+          "course_ids": ["PH3048"],
+          "name": "生物物理導論",
+          "credits": 3
+        },
+        {
+          "course_ids": ["PH4035"],
+          "name": "相對論導論",
+          "credits": 3
+        },
+        {
+          "course_ids": ["PH4040"],
+          "name": "高能物理導論",
+          "credits": 3
+        }
+      ],
+      "notes": [
+        "類似科目之抵免須經本系認可；扣除免修外至少修習20學分以上。"
+      ],
+      "sources": [
+        {
+          "name": "中央大學理學院物理學系輔系科目表（115學年度適用）",
+          "url": "https://pdc.adm.ncu.edu.tw/static/file/19/1019/img/420/397146208.pdf",
+          "checked_at": "2026-12-03",
+          "note": "表列科目共59學分；原表未將課程標註為必修或選修，依表列課程記錄。"
+        }
+      ]
+    },
+    {
+      "college": "理學院",
+      "department": "化學學系",
+      "program": "化學學系輔系",
+      "admission_year": 115,
+      "minimum_credits_after_waivers": 20,
+      "total_listed_credits": 70,
+      "listed_courses": [
+        {
+          "course_ids": ["CM2031", "CM2032"],
+          "name": "有機化學",
+          "credits": 8
+        },
+        {
+          "course_ids": ["CM2021", "CM2022"],
+          "name": "分析化學",
+          "credits": 7
+        },
+        {
+          "course_ids": ["CM3041", "CM3042"],
+          "name": "物理化學",
+          "credits": 8
+        },
+        {
+          "course_ids": ["CM3051", "CM3052"],
+          "name": "無機化學",
+          "credits": 6
+        },
+        {
+          "course_ids": ["CM3067"],
+          "name": "生物化學（I）",
+          "credits": 3
+        },
+        {
+          "course_ids": ["CM3068"],
+          "name": "生物化學（II）",
+          "credits": 3
+        },
+        {
+          "course_ids": ["CM4032"],
+          "name": "群論在化學上的應用",
+          "credits": 3
+        },
+        {
+          "course_ids": ["CM4035"],
+          "name": "過渡金屬化學",
+          "credits": 3
+        },
+        {
+          "course_ids": ["CM6025"],
+          "name": "儀器分析",
+          "credits": 4
+        },
+        {
+          "course_ids": ["CM6028"],
+          "name": "環境化學（I）",
+          "credits": 2
+        },
+        {
+          "course_ids": ["CM6029"],
+          "name": "環境化學（II）",
+          "credits": 2
+        },
+        {
+          "course_ids": ["CM6037"],
+          "name": "有機合成討論",
+          "credits": 3
+        },
+        {
+          "course_ids": ["CM6052"],
+          "name": "金屬有機化學特論",
+          "credits": 3
+        },
+        {
+          "course_ids": ["CM6057"],
+          "name": "配位化學",
+          "credits": 3
+        },
+        {
+          "course_ids": ["CM6059"],
+          "name": "無機光譜方法",
+          "credits": 3
+        },
+        {
+          "course_ids": ["CM6060"],
+          "name": "異相催化與永續化學",
+          "credits": 3
+        },
+        {
+          "course_ids": ["CM6068"],
+          "name": "無機與有機太陽光電導論",
+          "credits": 3
+        },
+        {
+          "course_ids": ["CM6069"],
+          "name": "共軛高分子化學與應用",
+          "credits": 3
+        }
+      ],
+      "notes": [
+        "申請本系為輔系者須於系網頁公告時間內提出申請。",
+        "申請者須於入學後核准前每學期成績排名維持在班上前20%以內。",
+        "修習表列科目前，須修畢並通過至少一學期本系開設之普通化學（CM1001或CM1009）與普通化學實驗（CM1003或CM1008）。",
+        "須由表列科目至少修習20學分，且編號（1）至（4）中至少修習兩項。",
+        "相同科目免修後至少修習20學分以上。"
+      ],
+      "sources": [
+        {
+          "name": "中央大學理學院化學學系輔系科目表（115學年度適用）",
+          "url": "https://pdc.adm.ncu.edu.tw/static/file/19/1019/img/420/439983562.pdf",
+          "checked_at": "2026-12-03",
+          "note": "表列18組科目共70學分；免修後至少修習20學分，且編號（1）至（4）中至少修習兩項。"
+        }
+      ]
+    },
+    {
+      "college": "理學院",
+      "department": "光電科學與工程學系",
+      "program": "光電科學與工程學系輔系",
+      "admission_year": 115,
+      "minimum_credits_after_waivers": 20,
+      "total_listed_credits": 29,
+      "listed_courses": [
+        {
+          "course_ids": ["OS2001"],
+          "name": "近代物理",
+          "credits": 3
+        },
+        {
+          "course_ids": ["OS2003", "OS2004"],
+          "name": "電磁學 I、II",
+          "credits": 6
+        },
+        {
+          "course_ids": ["OS2017"],
+          "name": "基礎光學與幾何光學",
+          "credits": 3
+        },
+        {
+          "course_ids": ["OS3018"],
+          "name": "波動光學",
+          "credits": 3
+        },
+        {
+          "course_ids": ["OS3017"],
+          "name": "電磁光學",
+          "credits": 3
+        },
+        {
+          "course_ids": ["OS2011"],
+          "name": "光電半導體物理",
+          "credits": 3
+        },
+        {
+          "course_ids": ["OS3001"],
+          "name": "光學系統",
+          "credits": 3
+        },
+        {
+          "course_ids": ["OS3011"],
+          "name": "光學實驗",
+          "credits": 1
+        },
+        {
+          "course_ids": ["OS3002"],
+          "name": "光電工程概論",
+          "credits": 3
+        },
+        {
+          "course_ids": ["OS3010"],
+          "name": "光電實驗",
+          "credits": 1
+        }
+      ],
+      "notes": [
+        "需修滿表列課程（29學分）；類似科目之抵免須經本系認可，扣除免修外至少加修20學分以上。"
+      ],
+      "sources": [
+        {
+          "name": "中央大學理學院光電科學與工程學系輔系科目表（115學年度適用）",
+          "url": "https://pdc.adm.ncu.edu.tw/static/file/19/1019/img/420/443788842.pdf",
+          "checked_at": "2026-12-03",
+          "note": "表列10組課程共29學分；類似科目抵免須經本系認可，扣除免修後至少加修20學分。"
+        }
+      ]
+    },
+    {
+      "college": "工學院",
+      "department": "土木工程學系",
+      "program": "土木工程學系輔系",
+      "admission_year": 115,
+      "minimum_credits_from_listed_courses": 20,
+      "total_listed_credits": 52,
+      "listed_courses": [
+        {
+          "course_ids": ["CI1002"],
+          "name": "土木工程概論",
+          "credits": 1
+        },
+        {
+          "course_ids": ["CI1009"],
+          "name": "測量學",
+          "credits": 3
+        },
+        {
+          "course_ids": ["CI1010"],
+          "name": "測量實習",
+          "credits": 1
+        },
+        {
+          "course_ids": ["CI1005"],
+          "name": "應用力學",
+          "credits": 3
+        },
+        {
+          "course_ids": ["CI2004"],
+          "name": "材料力學",
+          "credits": 3
+        },
+        {
+          "course_ids": ["CI2005"],
+          "name": "工程材料學",
+          "credits": 3
+        },
+        {
+          "course_ids": ["CI2011"],
+          "name": "流體力學",
+          "credits": 3
+        },
+        {
+          "course_ids": ["CI2019"],
+          "name": "結構學 I",
+          "credits": 3
+        },
+        {
+          "course_ids": ["CI2020"],
+          "name": "環境工程",
+          "credits": 3
+        },
+        {
+          "course_ids": ["CI3005"],
+          "name": "鋼筋混凝土學",
+          "credits": 3
+        },
+        {
+          "course_ids": ["CI3003"],
+          "name": "土壤力學 I",
+          "credits": 3
+        },
+        {
+          "course_ids": ["CI3036"],
+          "name": "土木工程實驗 I",
+          "credits": 2
+        },
+        {
+          "course_ids": ["CI3037"],
+          "name": "土木工程實驗 II",
+          "credits": 2
+        },
+        {
+          "course_ids": ["CI3030"],
+          "name": "水文學",
+          "credits": 3
+        },
+        {
+          "course_ids": ["CI3011"],
+          "name": "運輸工程",
+          "credits": 3
+        },
+        {
+          "course_ids": ["CI3010"],
+          "name": "基礎工程",
+          "credits": 3
+        },
+        {
+          "course_ids": ["CI4010"],
+          "name": "營建管理",
+          "credits": 3
+        },
+        {
+          "course_ids": ["CI3040"],
+          "name": "工程地質學",
+          "credits": 3
+        },
+        {
+          "course_ids": ["CI2007"],
+          "name": "工程圖學",
+          "credits": 1
+        },
+        {
+          "course_ids": ["CI4103"],
+          "name": "土木實務專題",
+          "credits": 3
+        }
+      ],
+      "additional_requirement_groups": [
+        {
+          "name": "指定設計課程",
+          "minimum_courses": 1,
+          "courses": [
+            {
+              "course_id": "CI3012",
+              "name": "鋼筋混凝土設計",
+              "credits": 3
+            },
+            {
+              "course_id": "CI3028",
+              "name": "交通工程與設計",
+              "credits": 3
+            },
+            {
+              "course_id": "CI3056",
+              "name": "水資源工程",
+              "credits": 3
+            },
+            {
+              "course_id": "CI4024",
+              "name": "鋼結構設計",
+              "credits": 3
+            },
+            {
+              "course_id": "CI4038",
+              "name": "地下結構物設計及施工",
+              "credits": 3
+            },
+            {
+              "course_id": "CI4040",
+              "name": "預力混凝土設計",
+              "credits": 3
+            },
+            {
+              "course_id": "CI4041",
+              "name": "鋪面設計",
+              "credits": 3
+            },
+            {
+              "course_id": "CI4060",
+              "name": "加勁土壤設計",
+              "credits": 2
+            },
+            {
+              "course_id": "CI6065",
+              "name": "瀝青混凝土配合設計",
+              "credits": 3
+            },
+            {
+              "course_id": "CI6069",
+              "name": "公路鋪面設計",
+              "credits": 3
+            },
+            {
+              "course_id": "CI6097",
+              "name": "基礎設計",
+              "credits": 3
+            },
+            {
+              "course_id": "CI4109",
+              "name": "建築資訊模型設計",
+              "credits": 3
+            },
+            {
+              "course_id": "CI7036",
+              "name": "橋梁設計 I",
+              "credits": 3
+            },
+            {
+              "course_id": "CI7037",
+              "name": "橋梁設計 II",
+              "credits": 3
+            },
+            {
+              "course_id": "CI7089",
+              "name": "高樓結構設計 I",
+              "credits": 3
+            },
+            {
+              "course_id": "CI7090",
+              "name": "高樓結構設計 II",
+              "credits": 3
+            }
+          ]
+        }
+      ],
+      "notes": [
+        "須於左列科目中至少修習20學分。",
+        "另須於本系所開授之指定設計課程中至少修習一門；括號內為學分數。"
+      ],
+      "sources": [
+        {
+          "name": "中央大學工學院土木工程學系輔系科目表（115學年度適用）",
+          "url": "https://pdc.adm.ncu.edu.tw/static/file/19/1019/img/420/676838048.pdf",
+          "checked_at": "2026-12-03",
+          "note": "左列20門共52學分，至少修習20學分；另須從指定設計課程中至少修習一門。"
+        }
+      ]
+    },
+    {
+      "college": "工學院",
+      "department": "化學工程與材料工程學系",
+      "program": "化學工程與材料工程學系輔系",
+      "admission_year": 115,
+      "minimum_credits_from_listed_courses": 22,
+      "total_listed_credits": 61,
+      "listed_courses": [
+        {
+          "course_ids": ["CH1023"],
+          "name": "材料工程概論 I",
+          "credits": 3
+        },
+        {
+          "course_ids": ["CH1024"],
+          "name": "材料工程概論 II",
+          "credits": 3
+        },
+        {
+          "course_ids": ["CH3059"],
+          "name": "化工與材料熱力學 I",
+          "credits": 3
+        },
+        {
+          "course_ids": ["CH3060"],
+          "name": "化工與材料熱力學 II",
+          "credits": 3
+        },
+        {
+          "course_ids": ["CH3012"],
+          "name": "儀器分析",
+          "credits": 3
+        },
+        {
+          "course_ids": ["CH2021"],
+          "name": "輸送現象與單元操作 I",
+          "credits": 3
+        },
+        {
+          "course_ids": ["CH3042"],
+          "name": "輸送現象與單元操作 II",
+          "credits": 3
+        },
+        {
+          "course_ids": ["CH3043"],
+          "name": "輸送現象與單元操作 III",
+          "credits": 3
+        },
+        {
+          "course_ids": ["CH3055"],
+          "name": "固態物理導論",
+          "credits": 3
+        },
+        {
+          "course_ids": ["CH3011"],
+          "name": "化學反應工程",
+          "credits": 3
+        },
+        {
+          "course_ids": ["CH4042"],
+          "name": "程序設計",
+          "credits": 4
+        },
+        {
+          "course_ids": ["CH2033"],
+          "name": "化學工程概論",
+          "credits": 3
+        },
+        {
+          "course_ids": ["CH4012"],
+          "name": "數值分析",
+          "credits": 3
+        },
+        {
+          "course_ids": ["CH4056"],
+          "name": "高分子化學",
+          "credits": 3
+        },
+        {
+          "course_ids": ["CH4057"],
+          "name": "高分子物理",
+          "credits": 3
+        },
+        {
+          "course_ids": ["CH4051"],
+          "name": "電子與陶瓷材料",
+          "credits": 3
+        },
+        {
+          "course_ids": ["CH2026"],
+          "name": "結晶繞射概論",
+          "credits": 3
+        },
+        {
+          "course_ids": ["CH4062"],
+          "name": "生物工程概論",
+          "credits": 3
+        },
+        {
+          "course_ids": ["CH2031"],
+          "name": "材料化學",
+          "credits": 3
+        },
+        {
+          "course_ids": ["CH4002"],
+          "name": "程序控制",
+          "credits": 3
+        }
+      ],
+      "additional_requirement_groups": [
+        {
+          "name": "輸送現象與單元操作（三選一）",
+          "minimum_courses": 1,
+          "courses": [
+            {
+              "course_id": "CH2021",
+              "name": "輸送現象與單元操作 I",
+              "credits": 3
+            },
+            {
+              "course_id": "CH3042",
+              "name": "輸送現象與單元操作 II",
+              "credits": 3
+            },
+            {
+              "course_id": "CH3043",
+              "name": "輸送現象與單元操作 III",
+              "credits": 3
+            }
+          ]
+        },
+        {
+          "name": "指定課程：化學反應工程",
+          "minimum_courses": 1,
+          "courses": [
+            {
+              "course_id": "CH3011",
+              "name": "化學反應工程",
+              "credits": 3
+            }
+          ]
+        },
+        {
+          "name": "指定課程：儀器分析",
+          "minimum_courses": 1,
+          "courses": [
+            {
+              "course_id": "CH3012",
+              "name": "儀器分析",
+              "credits": 3
+            }
+          ]
+        },
+        {
+          "name": "指定課程：材料工程概論 I",
+          "minimum_courses": 1,
+          "courses": [
+            {
+              "course_id": "CH1023",
+              "name": "材料工程概論 I",
+              "credits": 3
+            }
+          ]
+        },
+        {
+          "name": "指定課程：化工與材料熱力學 I",
+          "minimum_courses": 1,
+          "courses": [
+            {
+              "course_id": "CH3059",
+              "name": "化工與材料熱力學 I",
+              "credits": 3
+            }
+          ]
+        }
+      ],
+      "notes": [
+        "左列課程共20門、61學分，須至少修習其中22學分。",
+        "另須包含五項指定課程：輸送現象與單元操作 I、II、III 三選一，並修習化學反應工程、儀器分析、材料工程概論 I、化工與材料熱力學 I。",
+        "附加修課條件中的課程亦列於左列；指定條件不另增加表列總學分。"
+      ],
+      "sources": [
+        {
+          "name": "中央大學工學院化學工程與材料工程學系輔系科目表（115學年度入學新生適用）",
+          "url": "https://pdc.adm.ncu.edu.tw/static/file/19/1019/img/420/285956854.pdf",
+          "checked_at": "2026-12-03",
+          "note": "左列20門共61學分，至少修習22學分；另須包含五項指定課程，其中輸送現象與單元操作 I、II、III 三選一。"
+        }
+      ]
+    },
+    {
+      "college": "工學院",
+      "department": "機械工程學系",
+      "program": "機械工程學系－光機電工程組輔系",
+      "admission_year": 115,
+      "minimum_credits_from_required_courses": 14,
+      "minimum_credits_from_elective_courses": 6,
+      "minimum_credits_after_waivers": 20,
+      "total_listed_credits": 29,
+      "required_courses": [
+        {
+          "course_id": "ME2037",
+          "name": "機械製圖",
+          "credits": 1
+        },
+        {
+          "course_id": "ME2038",
+          "name": "機械製圖",
+          "credits": 1
+        },
+        {
+          "course_id": "ME1041",
+          "name": "製造工程實習 I",
+          "credits": 1
+        },
+        {
+          "course_id": "ME1006",
+          "name": "靜力與材料力學",
+          "credits": 4
+        },
+        {
+          "course_id": "ME2035",
+          "name": "機構學",
+          "credits": 3
+        },
+        {
+          "course_id": "ME4061",
+          "name": "自動控制 I",
+          "credits": 3
+        },
+        {
+          "course_id": "ME2051",
+          "name": "材料科學",
+          "credits": 3
+        }
+      ],
+      "elective_courses": [
+        {
+          "course_id": "ME1018",
+          "name": "微控制器",
+          "credits": 3
+        },
+        {
+          "course_id": "ME2003",
+          "name": "基礎工程光學 I",
+          "credits": 3
+        },
+        {
+          "course_id": "ME2023",
+          "name": "基礎工程光學實驗",
+          "credits": 1
+        },
+        {
+          "course_id": "ME3056",
+          "name": "感測原理",
+          "credits": 3
+        },
+        {
+          "course_id": "ME2065",
+          "name": "電路及電子學",
+          "credits": 3
+        }
+      ],
+      "notes": [
+        "必修課程共16學分，至少修滿14學分。",
+        "選修課程至少修習6學分。",
+        "必修及選修科目抵免後，至少須修習20學分。"
+      ],
+      "sources": [
+        {
+          "name": "中央大學工學院機械工程學系－光機電工程組輔系科目表（115學年度適用）",
+          "url": "https://pdc.adm.ncu.edu.tw/static/file/19/1019/img/420/442503437.pdf",
+          "checked_at": "2026-12-03",
+          "note": "必修7門共16學分，至少修14學分；選修5門至少修6學分；抵免後至少修20學分。"
+        }
+      ]
+    },
+    {
+      "college": "工學院",
+      "department": "機械工程學系",
+      "program": "機械工程學系－先進材料與精密製造組輔系",
+      "admission_year": 115,
+      "minimum_credits_from_required_courses": 14,
+      "minimum_credits_from_elective_courses": 6,
+      "minimum_credits_after_waivers": 20,
+      "total_listed_credits": 35,
+      "required_courses": [
+        {
+          "course_id": "ME2037",
+          "name": "機械製圖",
+          "credits": 1
+        },
+        {
+          "course_id": "ME2038",
+          "name": "機械製圖",
+          "credits": 1
+        },
+        {
+          "course_id": "ME1041",
+          "name": "製造工程實習 I",
+          "credits": 1
+        },
+        {
+          "course_id": "ME1042",
+          "name": "製造工程實習 II",
+          "credits": 1
+        },
+        {
+          "course_id": "ME1006",
+          "name": "靜力與材料力學",
+          "credits": 4
+        },
+        {
+          "course_id": "ME2035",
+          "name": "機構學",
+          "credits": 3
+        },
+        {
+          "course_id": "ME4061",
+          "name": "自動控制 I",
+          "credits": 3
+        },
+        {
+          "course_id": "ME2051",
+          "name": "材料科學",
+          "credits": 3
+        }
+      ],
+      "elective_courses": [
+        {
+          "course_id": "ME3048",
+          "name": "先進材料",
+          "credits": 3
+        },
+        {
+          "course_id": "ME4096",
+          "name": "先進材料製程",
+          "credits": 3
+        },
+        {
+          "course_id": "ME3046",
+          "name": "物理冶金",
+          "credits": 3
+        },
+        {
+          "course_id": "ME2056",
+          "name": "精密機械製造 I",
+          "credits": 3
+        },
+        {
+          "course_id": "ME3043",
+          "name": "精密機械設計 I",
+          "credits": 3
+        },
+        {
+          "course_id": "ME3081",
+          "name": "流體力學",
+          "credits": 3
+        }
+      ],
+      "notes": [
+        "必修課程共17學分，至少修滿14學分。",
+        "選修課程至少修習6學分。",
+        "必修及選修科目抵免後，至少須修習20學分。"
+      ],
+      "sources": [
+        {
+          "name": "中央大學工學院機械工程學系－先進材料與精密製造組輔系科目表（115學年度適用）",
+          "url": "https://pdc.adm.ncu.edu.tw/static/file/19/1019/img/420/858687336.pdf",
+          "checked_at": "2026-12-03",
+          "note": "必修8門共17學分，至少修14學分；選修6門至少修6學分；抵免後至少修20學分。"
+        }
+      ]
+    },
+    {
+      "college": "工學院",
+      "department": "機械工程學系",
+      "program": "機械工程學系－智慧系統與永續能源組輔系",
+      "admission_year": 115,
+      "minimum_credits_from_required_courses": 14,
+      "minimum_credits_from_elective_courses": 6,
+      "minimum_credits_after_waivers": 20,
+      "total_listed_credits": 28,
+      "required_courses": [
+        {
+          "course_id": "ME2037",
+          "name": "機械製圖",
+          "credits": 1
+        },
+        {
+          "course_id": "ME2038",
+          "name": "機械製圖",
+          "credits": 1
+        },
+        {
+          "course_id": "ME1041",
+          "name": "製造工程實習 I",
+          "credits": 1
+        },
+        {
+          "course_id": "ME1006",
+          "name": "靜力與材料力學",
+          "credits": 4
+        },
+        {
+          "course_id": "ME2035",
+          "name": "機構學",
+          "credits": 3
+        },
+        {
+          "course_id": "ME4061",
+          "name": "自動控制 I",
+          "credits": 3
+        },
+        {
+          "course_id": "ME2051",
+          "name": "材料科學",
+          "credits": 3
+        }
+      ],
+      "elective_courses": [
+        {
+          "course_id": "ME2013",
+          "name": "動力學",
+          "credits": 3
+        },
+        {
+          "course_id": "ME2073",
+          "name": "熱力學 I",
+          "credits": 3
+        },
+        {
+          "course_id": "ME3081",
+          "name": "流體力學",
+          "credits": 3
+        },
+        {
+          "course_id": "ME3043",
+          "name": "精密機械設計 I",
+          "credits": 3
+        }
+      ],
+      "notes": [
+        "必修課程共16學分，至少修滿14學分。",
+        "選修課程至少修習6學分。",
+        "必修及選修科目抵免後，至少須修習20學分。"
+      ],
+      "sources": [
+        {
+          "name": "中央大學工學院機械工程學系－智慧系統與永續能源組輔系科目表（115學年度適用）",
+          "url": "https://pdc.adm.ncu.edu.tw/static/file/19/1019/img/420/911695292.pdf",
+          "checked_at": "2026-12-03",
+          "note": "必修7門共16學分，至少修14學分；選修4門至少修6學分；抵免後至少修20學分。"
+        }
+      ]
+    },
+    {
+      "college": "資訊電機學院",
+      "department": "電機工程學系",
+      "program": "電機工程學系輔系",
+      "admission_year": 115,
+      "minimum_credits_after_waivers": 20,
+      "total_listed_credits": 32,
+      "listed_courses": [
+        {
+          "course_ids": ["EE1003"],
+          "name": "計算機概論",
+          "credits": 3
+        },
+        {
+          "course_ids": ["EE1007"],
+          "name": "計算機概論實習",
+          "credits": 1
+        },
+        {
+          "course_ids": ["EE2016"],
+          "name": "數位系統導論",
+          "credits": 3
+        },
+        {
+          "course_ids": ["EE1009"],
+          "name": "工程數學-線性代數",
+          "credits": 3
+        },
+        {
+          "course_ids": ["EE1010"],
+          "name": "工程數學-微分方程",
+          "credits": 3
+        },
+        {
+          "course_ids": ["EE2002", "EE2011"],
+          "name": "電路學 I、II",
+          "credits": 6
+        },
+        {
+          "course_ids": ["EE2004"],
+          "name": "電磁學 I",
+          "credits": 3
+        },
+        {
+          "course_ids": ["EE2001", "EE2009"],
+          "name": "電子學 I、II",
+          "credits": 6
+        },
+        {
+          "course_ids": ["EE1006"],
+          "name": "數位邏輯實驗",
+          "credits": 1
+        },
+        {
+          "course_ids": ["EE2027", "EE2028", "EE3047"],
+          "name": "電子電路實驗 I、II、III",
+          "credits": 3
+        }
+      ],
+      "notes": [
+        "須修滿左列課程共32學分。",
+        "類似科目之抵免須經本系認可；扣除免修後至少加修20學分以上。",
+        "加修學分不得列入主系最低畢業學分。"
+      ],
+      "sources": [
+        {
+          "name": "中央大學資訊電機學院電機工程學系輔系科目表（115學年度適用）",
+          "url": "https://pdc.adm.ncu.edu.tw/static/file/19/1019/img/420/594097973.pdf",
+          "checked_at": "2026-12-03",
+          "note": "左列表列課程共32學分，類似科目抵免須經系上認可；扣除免修外至少加修20學分，且不得計入主系最低畢業學分。"
+        }
+      ]
+    },
+    {
+      "college": "資訊電機學院",
+      "department": "資訊工程學系",
+      "program": "資訊工程學系輔系",
+      "admission_year": 115,
+      "minimum_credits_from_listed_courses": 21,
+      "total_listed_credits": 30,
+      "listed_courses": [
+        {
+          "course_ids": ["CE2003"],
+          "name": "離散數學",
+          "credits": 3
+        },
+        {
+          "course_ids": ["CE2012"],
+          "name": "組合語言與系統程式",
+          "credits": 3
+        },
+        {
+          "course_ids": ["CE2002"],
+          "name": "資料結構",
+          "credits": 3
+        },
+        {
+          "course_ids": ["CE2004"],
+          "name": "程式語言",
+          "credits": 3
+        },
+        {
+          "course_ids": ["CE2008"],
+          "name": "數位系統導論",
+          "credits": 3
+        },
+        {
+          "course_ids": ["CE3005"],
+          "name": "演算法",
+          "credits": 3
+        },
+        {
+          "course_ids": ["CE3001"],
+          "name": "計算機組織",
+          "credits": 3
+        },
+        {
+          "course_ids": ["CE3002"],
+          "name": "作業系統",
+          "credits": 3
+        },
+        {
+          "course_ids": ["CE3006"],
+          "name": "編譯器",
+          "credits": 3
+        },
+        {
+          "course_ids": ["CE3007"],
+          "name": "計算機網路",
+          "credits": 3
+        }
+      ],
+      "additional_requirement_groups": [
+        {
+          "name": "任選七門課程",
+          "minimum_courses": 7,
+          "courses": [
+            {
+              "course_id": "CE2003",
+              "name": "離散數學",
+              "credits": 3
+            },
+            {
+              "course_id": "CE2012",
+              "name": "組合語言與系統程式",
+              "credits": 3
+            },
+            {
+              "course_id": "CE2002",
+              "name": "資料結構",
+              "credits": 3
+            },
+            {
+              "course_id": "CE2004",
+              "name": "程式語言",
+              "credits": 3
+            },
+            {
+              "course_id": "CE2008",
+              "name": "數位系統導論",
+              "credits": 3
+            },
+            {
+              "course_id": "CE3005",
+              "name": "演算法",
+              "credits": 3
+            },
+            {
+              "course_id": "CE3001",
+              "name": "計算機組織",
+              "credits": 3
+            },
+            {
+              "course_id": "CE3002",
+              "name": "作業系統",
+              "credits": 3
+            },
+            {
+              "course_id": "CE3006",
+              "name": "編譯器",
+              "credits": 3
+            },
+            {
+              "course_id": "CE3007",
+              "name": "計算機網路",
+              "credits": 3
+            }
+          ]
+        }
+      ],
+      "notes": [
+        "十門表列課程中任選七門，表列課程共30學分，至少修習21學分。"
+      ],
+      "sources": [
+        {
+          "name": "中央大學資訊電機學院資訊工程學系輔系科目表（115學年度適用）",
+          "url": "https://pdc.adm.ncu.edu.tw/static/file/19/1019/img/420/744264683.pdf",
+          "checked_at": "2026-12-03",
+          "note": "十門課任選七門，至少修習21學分。"
+        }
+      ]
+    },
+    {
+      "college": "資訊電機學院",
+      "department": "通訊工程學系",
+      "program": "通訊工程學系輔系",
+      "admission_year": 115,
+      "minimum_credits_after_waivers": 20,
+      "total_listed_credits": 33,
+      "required_courses": [
+        {
+          "course_id": "CO1002",
+          "name": "數位系統導論",
+          "credits": 3
+        },
+        {
+          "course_id": "CO1007",
+          "name": "工程數學-線性代數",
+          "credits": 3
+        },
+        {
+          "course_id": "CO2013",
+          "name": "工程數學-複變函數",
+          "credits": 3
+        },
+        {
+          "course_id": "CO2001",
+          "name": "電路學 I",
+          "credits": 3
+        },
+        {
+          "course_id": "CO2005",
+          "name": "電子學 I",
+          "credits": 3
+        },
+        {
+          "course_id": "CO3003",
+          "name": "機率",
+          "credits": 3
+        },
+        {
+          "course_id": "CO3004",
+          "name": "訊號與系統",
+          "credits": 3
+        },
+        {
+          "course_id": "CO3007",
+          "name": "通訊原理 I",
+          "credits": 3
+        },
+        {
+          "course_id": "CO3008",
+          "name": "通訊原理 II",
+          "credits": 3
+        }
+      ],
+      "alternative_group_requirements": [
+        {
+          "name": "通訊組別擇一",
+          "minimum_groups_to_satisfy": 1,
+          "groups": [
+          {
+            "name": "資訊通訊組",
+            "minimum_credits": 6,
+            "courses": [
+              {
+                "course_id": "CO2012",
+                "name": "資料結構",
+                "credits": 3
+              },
+              {
+                "course_id": "CO2014",
+                "name": "演算法",
+                "credits": 3
+              },
+              {
+                "course_id": "CO3005",
+                "name": "網路概論",
+                "credits": 3
+              }
+            ]
+          },
+          {
+            "name": "電通訊組",
+            "minimum_credits": 6,
+            "courses": [
+              {
+                "course_id": "CO2003",
+                "name": "電磁學 I",
+                "credits": 3
+              },
+              {
+                "course_id": "CO2004",
+                "name": "電磁學 II",
+                "credits": 3
+              },
+              {
+                "course_id": "CO2006",
+                "name": "電子學 II",
+                "credits": 3
+              }
+            ]
+          }
+          ]
+        }
+      ],
+      "notes": [
+        "共同課程9門共27學分；另須於資訊通訊組或電通訊組至少擇一組，修習該組課程6學分，合計33學分。",
+        "類似科目之抵免須經本系認可；扣除免修外至少加修20學分以上。"
+      ],
+      "sources": [
+        {
+          "name": "中央大學資訊電機學院通訊工程學系輔系科目表（115學年度適用）",
+          "url": "https://pdc.adm.ncu.edu.tw/static/file/19/1019/img/420/911390121.pdf",
+          "checked_at": "2026-12-03",
+          "note": "共同課程27學分，加上資訊通訊組或電通訊組擇一組至少6學分，共33學分；免修外至少加修20學分。"
+        }
+      ]
+    },
+    {
+      "college": "生醫理工學院",
+      "department": "生命科學系",
+      "program": "生命科學系輔系",
+      "admission_year": 115,
+      "minimum_credits_from_listed_courses": 20,
+      "total_listed_credits": 62,
+      "listed_courses": [
+        {
+          "course_ids": ["LS1001", "LS1002", "LS1013", "LS1014"],
+          "name": "普通生物學（兩組擇一）",
+          "credits": 6
+        },
+        {
+          "course_ids": ["LS2001", "LS2002"],
+          "name": "生物化學",
+          "credits": 6
+        },
+        {
+          "course_ids": ["LS2010"],
+          "name": "遺傳學",
+          "credits": 3
+        },
+        {
+          "course_ids": ["HT3001"],
+          "name": "生物統計學-R語言應用",
+          "credits": 3
+        },
+        {
+          "course_ids": ["LS2019"],
+          "name": "細胞學",
+          "credits": 2
+        },
+        {
+          "course_ids": ["LS2020"],
+          "name": "細胞學",
+          "credits": 2
+        },
+        {
+          "course_ids": ["LS3001"],
+          "name": "植物生理學",
+          "credits": 3
+        },
+        {
+          "course_ids": ["LS3003"],
+          "name": "微生物學",
+          "credits": 3
+        },
+        {
+          "course_ids": ["LS3035"],
+          "name": "分子生物學",
+          "credits": 2
+        },
+        {
+          "course_ids": ["LS3036"],
+          "name": "分子生物學",
+          "credits": 2
+        },
+        {
+          "course_ids": ["LS3016"],
+          "name": "海洋生物學",
+          "credits": 2
+        },
+        {
+          "course_ids": ["LS3018"],
+          "name": "動物生理學",
+          "credits": 4
+        },
+        {
+          "course_ids": ["LS4015"],
+          "name": "生態學",
+          "credits": 3
+        },
+        {
+          "course_ids": ["LS2016"],
+          "name": "生物醫學影像",
+          "credits": 3
+        },
+        {
+          "course_ids": ["LS6024"],
+          "name": "生物技術 I",
+          "credits": 3
+        },
+        {
+          "course_ids": ["LS5039"],
+          "name": "細胞分子生物學",
+          "credits": 3
+        },
+        {
+          "course_ids": ["LS5040"],
+          "name": "細胞分子生物學",
+          "credits": 3
+        },
+        {
+          "course_ids": ["LS5075"],
+          "name": "癌症機轉與治療",
+          "credits": 3
+        },
+        {
+          "course_ids": ["LS5038"],
+          "name": "癌症生物學",
+          "credits": 3
+        },
+        {
+          "course_ids": ["LS7021"],
+          "name": "前瞻植物與微生物學",
+          "credits": 3
+        }
+      ],
+      "alternative_group_requirements": [
+        {
+          "name": "普通生物學六學分組合",
+          "minimum_groups_to_satisfy": 1,
+          "groups": [
+            {
+              "name": "LS1001 + LS1002",
+              "minimum_credits": 6,
+              "courses": [
+                {
+                  "course_id": "LS1001",
+                  "name": "普通生物學",
+                  "credits": 3
+                },
+                {
+                  "course_id": "LS1002",
+                  "name": "普通生物學",
+                  "credits": 3
+                }
+              ]
+            },
+            {
+              "name": "LS1013 + LS1014",
+              "minimum_credits": 6,
+              "courses": [
+                {
+                  "course_id": "LS1013",
+                  "name": "普通生物學",
+                  "credits": 3
+                },
+                {
+                  "course_id": "LS1014",
+                  "name": "普通生物學",
+                  "credits": 3
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "name": "指定科目至少選一科",
+          "minimum_groups_to_satisfy": 1,
+          "groups": [
+            {
+              "name": "植物生理學",
+              "minimum_credits": 3,
+              "courses": [
+                {
+                  "course_id": "LS3001",
+                  "name": "植物生理學",
+                  "credits": 3
+                }
+              ]
+            },
+            {
+              "name": "動物生理學",
+              "minimum_credits": 4,
+              "courses": [
+                {
+                  "course_id": "LS3018",
+                  "name": "動物生理學",
+                  "credits": 4
+                }
+              ]
+            },
+            {
+              "name": "微生物學",
+              "minimum_credits": 3,
+              "courses": [
+                {
+                  "course_id": "LS3003",
+                  "name": "微生物學",
+                  "credits": 3
+                }
+              ]
+            },
+            {
+              "name": "生物化學",
+              "minimum_credits": 6,
+              "courses": [
+                {
+                  "course_id": "LS2001",
+                  "name": "生物化學",
+                  "credits": 3
+                },
+                {
+                  "course_id": "LS2002",
+                  "name": "生物化學",
+                  "credits": 3
+                }
+              ]
+            },
+            {
+              "name": "遺傳學",
+              "minimum_credits": 3,
+              "courses": [
+                {
+                  "course_id": "LS2010",
+                  "name": "遺傳學",
+                  "credits": 3
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "notes": [
+        "左列表列課程共62學分，至少修習20學分。",
+        "必須包含普通生物學6學分：LS1001與LS1002，或LS1013與LS1014，擇一組修習。",
+        "植物生理學、動物生理學、微生物學、生物化學及遺傳學至少選修一科。"
+      ],
+      "sources": [
+        {
+          "name": "中央大學生醫理工學院生命科學系輔系科目表（115學年度適用）",
+          "url": "https://pdc.adm.ncu.edu.tw/static/file/19/1019/img/420/658979976.pdf",
+          "checked_at": "2026-12-03",
+          "note": "左列表列課程62學分，至少修20學分；普通生物學兩組課號擇一修6學分，並在指定五科中至少選一科。"
+        }
+      ]
+    },
+    {
+      "college": "生醫理工學院",
+      "department": "生醫科學與工程學系",
+      "program": "生醫科學與工程學系輔系",
+      "admission_year": 115,
+      "minimum_credits_after_waivers": 20,
+      "total_listed_credits": 47,
+      "listed_courses": [
+        {
+          "course_ids": ["BM1009"],
+          "name": "普通生物學",
+          "credits": 3
+        },
+        {
+          "course_ids": ["BM1010"],
+          "name": "認知心理學概論",
+          "credits": 3
+        },
+        {
+          "course_ids": ["BM2004"],
+          "name": "程式語言",
+          "credits": 3
+        },
+        {
+          "course_ids": ["BM2005"],
+          "name": "認知神經科學",
+          "credits": 3
+        },
+        {
+          "course_ids": ["BM2010"],
+          "name": "工程數學（上）",
+          "credits": 3
+        },
+        {
+          "course_ids": ["BM2011"],
+          "name": "工程數學（下）",
+          "credits": 3
+        },
+        {
+          "course_ids": ["BM2012"],
+          "name": "電子電路學",
+          "credits": 3
+        },
+        {
+          "course_ids": ["BM2013"],
+          "name": "電子電路學實驗",
+          "credits": 1
+        },
+        {
+          "course_ids": ["BM2014"],
+          "name": "醫療器材設計原理及其應用",
+          "credits": 3
+        },
+        {
+          "course_ids": ["BM0028"],
+          "name": "物理化學",
+          "credits": 3
+        },
+        {
+          "course_ids": ["BM2031"],
+          "name": "人體生理與解剖學",
+          "credits": 3
+        },
+        {
+          "course_ids": ["BM2033"],
+          "name": "生物化學（下）",
+          "credits": 3
+        },
+        {
+          "course_ids": ["BM2045"],
+          "name": "細胞分子生物學",
+          "credits": 2
+        },
+        {
+          "course_ids": ["BM3006"],
+          "name": "材料科學導論",
+          "credits": 3
+        },
+        {
+          "course_ids": ["BM3018"],
+          "name": "數據科學導論",
+          "credits": 3
+        },
+        {
+          "course_ids": ["BM3032"],
+          "name": "分子醫學",
+          "credits": 2
+        },
+        {
+          "course_ids": ["HT-3001"],
+          "name": "生物統計學-R語言應用",
+          "credits": 3
+        }
+      ],
+      "notes": [
+        "表列課程共47學分。",
+        "類似科目之抵免須經本系認可；扣除免修外至少加修20學分以上。"
+      ],
+      "sources": [
+        {
+          "name": "中央大學生醫理工學院生醫科學與工程學系輔系科目表（115學年度適用）",
+          "url": "https://pdc.adm.ncu.edu.tw/static/file/19/1019/img/420/658979976.pdf",
+          "checked_at": "2026-12-03",
+          "note": "表列17門課共47學分；類似科目抵免須經本系認可，扣除免修外至少加修20學分以上。"
+        }
+      ]
+    },
+    {
+      "college": "地球科學學院",
+      "department": "大氣科學學系",
+      "program": "大氣科學學系輔系",
+      "admission_year": 115,
+      "minimum_credits_after_waivers": 20,
+      "total_listed_credits": 32,
+      "listed_courses": [
+        {
+          "course_ids": ["AP1001"],
+          "name": "大氣科學概論",
+          "credits": 1
+        },
+        {
+          "course_ids": ["AP1002"],
+          "name": "大氣科學通論",
+          "credits": 1
+        },
+        {
+          "course_ids": ["AP2010"],
+          "name": "流體力學",
+          "credits": 3
+        },
+        {
+          "course_ids": ["AP2011"],
+          "name": "大氣熱力學",
+          "credits": 3
+        },
+        {
+          "course_ids": ["AP2039"],
+          "name": "大氣測計及操作 I",
+          "credits": 3
+        },
+        {
+          "course_ids": ["AP3001", "AP3002"],
+          "name": "大氣動力學",
+          "credits": 6
+        },
+        {
+          "course_ids": ["AP3003", "AP3004"],
+          "name": "大氣物理學",
+          "credits": 6
+        },
+        {
+          "course_ids": ["AP3031"],
+          "name": "氣候學",
+          "credits": 3
+        },
+        {
+          "course_ids": ["AP4015", "AP4016"],
+          "name": "天氣學與天氣分析",
+          "credits": 6
+        }
+      ],
+      "notes": [
+        "表列9組課程共32學分。",
+        "類似科目之抵免須經本系認可；扣除免修外至少加修20學分以上。"
+      ],
+      "sources": [
+        {
+          "name": "中央大學地球科學學院大氣科學學系輔系科目表（115學年度適用）",
+          "url": "https://pdc.adm.ncu.edu.tw/static/file/19/1019/img/420/233196650.pdf",
+          "checked_at": "2026-12-03",
+          "note": "表列9組課程共32學分；類似科目抵免須經本系認可，扣除免修外至少加修20學分以上。"
+        }
+      ]
+    },
+    {
+      "college": "地球科學學院",
+      "department": "地球科學學系",
+      "program": "地球科學學系輔系",
+      "admission_year": 115,
+      "minimum_credits_from_listed_courses": 20,
+      "total_listed_credits": 35,
+      "listed_courses": [
+        {
+          "course_ids": ["GP1010"],
+          "name": "地球系統科學概論",
+          "credits": 2
+        },
+        {
+          "course_ids": ["GP1017"],
+          "name": "程式語言與應用",
+          "credits": 2
+        },
+        {
+          "course_ids": ["GP2031", "GP2032"],
+          "name": "普通地質學",
+          "credits": 4
+        },
+        {
+          "course_ids": ["GP1019"],
+          "name": "地球科學通論",
+          "credits": 1
+        },
+        {
+          "course_ids": ["GP1020"],
+          "name": "地球科學的挑戰與機會",
+          "credits": 1
+        },
+        {
+          "course_ids": ["GP2038"],
+          "name": "礦物學",
+          "credits": 2
+        },
+        {
+          "course_ids": ["GP2065"],
+          "name": "岩石學",
+          "credits": 2
+        },
+        {
+          "course_ids": ["GP3034"],
+          "name": "地球物理學",
+          "credits": 3
+        },
+        {
+          "course_ids": ["GP3011", "GP3012"],
+          "name": "地球物理探勘學",
+          "credits": 6
+        },
+        {
+          "course_ids": ["GP3019", "GP3020"],
+          "name": "地球物理探勘實習",
+          "credits": 2
+        },
+        {
+          "course_ids": ["GP3024"],
+          "name": "構造地質學",
+          "credits": 3
+        },
+        {
+          "course_ids": ["GP3026"],
+          "name": "地震學",
+          "credits": 3
+        },
+        {
+          "course_ids": ["GP2059"],
+          "name": "地質材料力學",
+          "credits": 2
+        },
+        {
+          "course_ids": ["GP3087"],
+          "name": "沉積地質學",
+          "credits": 2
+        }
+      ],
+      "notes": [
+        "表列14組課程共35學分，至少修習20學分。"
+      ],
+      "sources": [
+        {
+          "name": "中央大學地球科學學院地球科學學系輔系科目表（115學年度適用）",
+          "url": "https://pdc.adm.ncu.edu.tw/static/file/19/1019/img/420/246477646.pdf",
+          "checked_at": "2026-12-03",
+          "note": "表列14組課程共35學分，至少修習20學分。"
+        }
+      ]
+    },
+    {
+      "college": "地球科學學院",
+      "department": "太空科學與工程學系",
+      "program": "太空科學與工程學系輔系",
+      "admission_year": 115,
+      "minimum_credits_after_waivers": 20,
+      "total_listed_credits": 40,
+      "listed_courses": [
+        {
+          "course_ids": ["SS1002"],
+          "name": "太空科學與工程導論",
+          "credits": 2
+        },
+        {
+          "course_ids": ["SS2001"],
+          "name": "力學",
+          "credits": 3
+        },
+        {
+          "course_ids": ["SS2003", "SS2004"],
+          "name": "電磁學 I、II",
+          "credits": 6
+        },
+        {
+          "course_ids": ["SS1003"],
+          "name": "程式語言與繪圖",
+          "credits": 2
+        },
+        {
+          "course_ids": ["SS3001"],
+          "name": "數據分析與處理",
+          "credits": 3
+        },
+        {
+          "course_ids": ["SS3002"],
+          "name": "電漿物理導論",
+          "credits": 3
+        },
+        {
+          "course_ids": ["SS3003"],
+          "name": "太陽物理",
+          "credits": 3
+        },
+        {
+          "course_ids": ["SS3004"],
+          "name": "磁層物理",
+          "credits": 3
+        },
+        {
+          "course_ids": ["SS3005"],
+          "name": "電離層物理",
+          "credits": 3
+        },
+        {
+          "course_ids": ["SS3006"],
+          "name": "太空酬載 I",
+          "credits": 3
+        },
+        {
+          "course_ids": ["SS3008"],
+          "name": "衛星系統工程 I",
+          "credits": 3
+        },
+        {
+          "course_ids": ["SS3010"],
+          "name": "雷達工程與實務",
+          "credits": 3
+        },
+        {
+          "course_ids": ["SS3011"],
+          "name": "遙測影像分析應用",
+          "credits": 3
+        }
+      ],
+      "alternative_group_requirements": [
+        {
+          "name": "太空科學與太空工程類別各選一門",
+          "minimum_groups_to_satisfy": 2,
+          "groups": [
+            {
+              "name": "太空科學類",
+              "minimum_credits": 3,
+              "courses": [
+                {
+                  "course_id": "SS3002",
+                  "name": "電漿物理導論",
+                  "credits": 3
+                },
+                {
+                  "course_id": "SS3003",
+                  "name": "太陽物理",
+                  "credits": 3
+                },
+                {
+                  "course_id": "SS3004",
+                  "name": "磁層物理",
+                  "credits": 3
+                },
+                {
+                  "course_id": "SS3005",
+                  "name": "電離層物理",
+                  "credits": 3
+                }
+              ]
+            },
+            {
+              "name": "太空工程類",
+              "minimum_credits": 3,
+              "courses": [
+                {
+                  "course_id": "SS3006",
+                  "name": "太空酬載 I",
+                  "credits": 3
+                },
+                {
+                  "course_id": "SS3008",
+                  "name": "衛星系統工程 I",
+                  "credits": 3
+                },
+                {
+                  "course_id": "SS3010",
+                  "name": "雷達工程與實務",
+                  "credits": 3
+                },
+                {
+                  "course_id": "SS3011",
+                  "name": "遙測影像分析應用",
+                  "credits": 3
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "notes": [
+        "表列課程共40學分，扣除免修後至少修習20學分。",
+        "類似科目之抵免須經本系認可，扣除免修外至少加修20學分。",
+        "太空科學類及太空工程類必須各選修一門科目。"
+      ],
+      "sources": [
+        {
+          "name": "中央大學地球科學學院太空科學與工程學系輔系科目表（115學年度適用）",
+          "url": "https://pdc.adm.ncu.edu.tw/static/file/19/1019/img/420/359829530.pdf",
+          "checked_at": "2026-12-03",
+          "note": "表列課程共40學分，抵免後至少修20學分；太空科學類及太空工程類各至少選修一門。"
+        }
+      ]
+    },
+    {
+      "college": "地球科學學院",
+      "department": "院學士班",
+      "program": "院學士班輔系",
+      "admission_year": 115,
+      "minimum_credits_after_waivers": 20,
+      "total_listed_credits": 33,
+      "listed_courses": [
+        {
+          "course_ids": ["GA2002"],
+          "name": "研究計畫寫作",
+          "credits": 1
+        },
+        {
+          "course_ids": ["AP1010", "GP1010", "SS1010"],
+          "name": "地球系統科學概論",
+          "credits": 2
+        },
+        {
+          "course_ids": ["GP2031", "GP2032"],
+          "name": "普通地質學",
+          "credits": 4
+        },
+        {
+          "course_ids": ["AP1002"],
+          "name": "大氣科學通論",
+          "credits": 1
+        },
+        {
+          "course_ids": ["AP1001"],
+          "name": "大氣科學概論",
+          "credits": 1
+        },
+        {
+          "course_ids": ["AP2011"],
+          "name": "大氣熱力學",
+          "credits": 3
+        },
+        {
+          "course_ids": ["SS3002"],
+          "name": "電漿物理導論",
+          "credits": 3
+        },
+        {
+          "course_ids": ["SS3008"],
+          "name": "衛星系統工程 I",
+          "credits": 3
+        },
+        {
+          "course_ids": ["GP4010"],
+          "name": "水文地質學",
+          "credits": 2
+        },
+        {
+          "course_ids": ["GP3086"],
+          "name": "地球水循環",
+          "credits": 3
+        },
+        {
+          "course_ids": ["GP3085"],
+          "name": "基礎大地工程學",
+          "credits": 3
+        },
+        {
+          "course_ids": ["HS6063"],
+          "name": "海洋學概論",
+          "credits": 3
+        }
+      ],
+      "external_credit_group_requirements": [
+        {
+          "name": "科學能力課群",
+          "minimum_credits": 4,
+          "reference": "地科院學士班應修科目表附表一"
+        }
+      ],
+      "notes": [
+        "科學能力課群須修滿4學分，課程參考地科院學士班應修科目表附表一。",
+        "表列課程與科學能力課群共33學分；類似科目之抵免須經本系認可，扣除免修外至少加修20學分。"
+      ],
+      "sources": [
+        {
+          "name": "中央大學地球科學學院院學士班輔系科目表（115學年度適用）",
+          "url": "https://pdc.adm.ncu.edu.tw/static/file/19/1019/img/420/115836219.pdf",
+          "checked_at": "2026-12-03",
+          "note": "已取得表列課程及科學能力課群4學分規定；課群細目依附表一。抵免外至少加修20學分。"
+        }
+      ]
+    }
+  ],
   "general_education_categories": [
     {
       "course_type": "GS",

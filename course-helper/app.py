@@ -63,7 +63,7 @@ def load_menu(file_path):
 
 
 def load_curriculum(file_path):
-    """讀取小組人工核對的系級課程與通識分類資料。"""
+    """讀取已核對的院級、系級、輔系課程及通識分類資料。"""
     try:
         with open(file_path, "r", encoding="utf-8") as file:
             data = json.load(file)
@@ -73,6 +73,557 @@ def load_curriculum(file_path):
             return {}, file_path + " 的 department_curricula 應為 JSON 陣列"
         if not isinstance(data.get("general_education_categories", []), list):
             return {}, file_path + " 的 general_education_categories 應為 JSON 陣列"
+        college_curricula = data.get("college_curricula", [])
+        if not isinstance(college_curricula, list):
+            return {}, file_path + " 的 college_curricula 應為 JSON 陣列"
+        for index, record in enumerate(college_curricula):
+            if not isinstance(record, dict):
+                return {}, file_path + " 的第 " + str(index + 1) + " 筆院級課程資料應為 JSON 物件"
+            if (
+                not isinstance(record.get("college"), str)
+                or not record.get("college", "").strip()
+                or not isinstance(record.get("program"), str)
+                or not record.get("program", "").strip()
+                or not isinstance(record.get("admission_year"), int)
+                or isinstance(record.get("admission_year"), bool)
+                or not isinstance(record.get("minimum_graduation_credits"), (int, float))
+                or isinstance(record.get("minimum_graduation_credits"), bool)
+                or record.get("minimum_graduation_credits") <= 0
+            ):
+                return {}, file_path + " 的院級課程資料需提供學院、學程、適用入學年度及最低畢業學分"
+            credit_categories = record.get("credit_categories", [])
+            if not isinstance(credit_categories, list) or not credit_categories:
+                return {}, file_path + " 的院級課程 credit_categories 應為非空陣列"
+            for category in credit_categories:
+                minimum_credits = category.get("minimum_credits") if isinstance(category, dict) else None
+                maximum_credits = category.get("maximum_credits") if isinstance(category, dict) else None
+                if (
+                    not isinstance(category, dict)
+                    or not isinstance(category.get("name"), str)
+                    or not category.get("name", "").strip()
+                    or not isinstance(minimum_credits, (int, float))
+                    or isinstance(minimum_credits, bool)
+                    or minimum_credits < 0
+                    or (
+                        maximum_credits is not None
+                        and (
+                            not isinstance(maximum_credits, (int, float))
+                            or isinstance(maximum_credits, bool)
+                            or maximum_credits < minimum_credits
+                        )
+                    )
+                ):
+                    return {}, file_path + " 的院級學分類別需提供名稱及有效的最低、最高學分"
+            for field in ["common_requirements", "course_requirements"]:
+                requirements = record.get(field, [])
+                if not isinstance(requirements, list):
+                    return {}, file_path + " 的院級課程欄位 " + field + " 應為 JSON 陣列"
+                for requirement in requirements:
+                    requirement_course_ids = requirement.get("course_ids", []) if isinstance(requirement, dict) else []
+                    if (
+                        not isinstance(requirement, dict)
+                        or not isinstance(requirement.get("name"), str)
+                        or not requirement.get("name", "").strip()
+                        or not isinstance(requirement.get("credits"), (int, float))
+                        or isinstance(requirement.get("credits"), bool)
+                        or not isinstance(requirement_course_ids, list)
+                        or not all(
+                            isinstance(course_id, str) and course_id.strip()
+                            for course_id in requirement_course_ids
+                        )
+                        or (
+                            field == "course_requirements"
+                            and (
+                                not isinstance(requirement.get("term"), str)
+                                or not requirement.get("term", "").strip()
+                            )
+                        )
+                    ):
+                        return {}, file_path + " 的院級課程需求需提供名稱、學分及有效的課號陣列"
+            specialization_areas = record.get("specialization_areas", [])
+            if not isinstance(specialization_areas, list):
+                return {}, file_path + " 的院級 specialization_areas 應為 JSON 陣列"
+            for area in specialization_areas:
+                if (
+                    not isinstance(area, dict)
+                    or not isinstance(area.get("name"), str)
+                    or not area.get("name", "").strip()
+                    or not isinstance(area.get("credits"), (int, float))
+                    or isinstance(area.get("credits"), bool)
+                    or area.get("credits") <= 0
+                    or not isinstance(area.get("appendix_url"), str)
+                    or not area.get("appendix_url", "").strip()
+                ):
+                    return {}, file_path + " 的院級專長領域需提供名稱、學分及附表網址"
+            other_electives = record.get("other_electives")
+            if other_electives is not None:
+                minimum_credits = (
+                    other_electives.get("minimum_credits")
+                    if isinstance(other_electives, dict)
+                    else None
+                )
+                maximum_credits = (
+                    other_electives.get("maximum_credits")
+                    if isinstance(other_electives, dict)
+                    else None
+                )
+                if (
+                    not isinstance(other_electives, dict)
+                    or not isinstance(minimum_credits, (int, float))
+                    or isinstance(minimum_credits, bool)
+                    or not isinstance(maximum_credits, (int, float))
+                    or isinstance(maximum_credits, bool)
+                    or minimum_credits < 0
+                    or maximum_credits < minimum_credits
+                ):
+                    return {}, file_path + " 的院級其他選修需提供有效的最低及最高學分"
+            design_thinking = record.get("design_thinking")
+            if design_thinking is not None:
+                design_course_ids = (
+                    design_thinking.get("course_ids", [])
+                    if isinstance(design_thinking, dict)
+                    else []
+                )
+                minimum_credits = (
+                    design_thinking.get("minimum_credits")
+                    if isinstance(design_thinking, dict)
+                    else None
+                )
+                if (
+                    not isinstance(design_thinking, dict)
+                    or not isinstance(minimum_credits, (int, float))
+                    or isinstance(minimum_credits, bool)
+                    or minimum_credits <= 0
+                    or not isinstance(design_course_ids, list)
+                    or not all(
+                        isinstance(course_id, str) and course_id.strip()
+                        for course_id in design_course_ids
+                    )
+                ):
+                    return {}, file_path + " 的院級設計思考課程需提供最低學分及課號陣列"
+            selection_requirements = record.get("selection_requirements", [])
+            if not isinstance(selection_requirements, list):
+                return {}, file_path + " 的院級 selection_requirements 應為 JSON 陣列"
+            for selection in selection_requirements:
+                options = selection.get("options", []) if isinstance(selection, dict) else []
+                choose_count = selection.get("choose_count") if isinstance(selection, dict) else None
+                minimum_choices = (
+                    selection.get("minimum_choices")
+                    if isinstance(selection, dict)
+                    else None
+                )
+                minimum_credits = (
+                    selection.get("minimum_credits")
+                    if isinstance(selection, dict)
+                    else None
+                )
+                selection_count = choose_count if choose_count is not None else minimum_choices
+                if (
+                    not isinstance(selection, dict)
+                    or not isinstance(selection.get("name"), str)
+                    or not selection.get("name", "").strip()
+                    or ("choose_count" in selection) == ("minimum_choices" in selection)
+                    or not isinstance(selection_count, int)
+                    or isinstance(selection_count, bool)
+                    or selection_count < 1
+                    or not isinstance(options, list)
+                    or selection_count > len(options)
+                    or (
+                        minimum_credits is not None
+                        and (
+                            not isinstance(minimum_credits, (int, float))
+                            or isinstance(minimum_credits, bool)
+                            or minimum_credits < 0
+                        )
+                    )
+                ):
+                    return {}, file_path + " 的院級擇修規定需提供名稱、最低選擇數及選項"
+                for option in options:
+                    option_course_ids = option.get("course_ids", []) if isinstance(option, dict) else []
+                    course_count = option.get("course_count", 1) if isinstance(option, dict) else None
+                    if (
+                        not isinstance(option, dict)
+                        or not isinstance(option.get("name"), str)
+                        or not option.get("name", "").strip()
+                        or not isinstance(option.get("credits"), (int, float))
+                        or isinstance(option.get("credits"), bool)
+                        or option.get("credits") < 0
+                        or not isinstance(course_count, int)
+                        or isinstance(course_count, bool)
+                        or course_count < 1
+                        or not isinstance(option_course_ids, list)
+                        or not option_course_ids
+                        or not all(
+                            isinstance(course_id, str) and course_id.strip()
+                            for course_id in option_course_ids
+                        )
+                    ):
+                        return {}, file_path + " 的院級擇修選項需提供名稱、學分及課號"
+            program_requirements = record.get("program_requirements", [])
+            if not isinstance(program_requirements, list) or not all(
+                isinstance(requirement, str) and requirement.strip()
+                for requirement in program_requirements
+            ):
+                return {}, file_path + " 的院級 program_requirements 應為字串陣列"
+            cross_college_electives = record.get("cross_college_electives")
+            if cross_college_electives is not None:
+                minimum_credits = (
+                    cross_college_electives.get("minimum_credits")
+                    if isinstance(cross_college_electives, dict)
+                    else None
+                )
+                colleges = (
+                    cross_college_electives.get("colleges", [])
+                    if isinstance(cross_college_electives, dict)
+                    else []
+                )
+                if (
+                    not isinstance(cross_college_electives, dict)
+                    or not isinstance(minimum_credits, (int, float))
+                    or isinstance(minimum_credits, bool)
+                    or minimum_credits <= 0
+                    or not isinstance(colleges, list)
+                    or not colleges
+                ):
+                    return {}, file_path + " 的院級跨院選修需提供最低學分及學院清單"
+                for college_group in colleges:
+                    college_courses = (
+                        college_group.get("courses", [])
+                        if isinstance(college_group, dict)
+                        else []
+                    )
+                    if (
+                        not isinstance(college_group, dict)
+                        or not isinstance(college_group.get("name"), str)
+                        or not college_group.get("name", "").strip()
+                        or not isinstance(college_courses, list)
+                    ):
+                        return {}, file_path + " 的跨院選修學院需提供名稱及課程陣列"
+                    for course in college_courses:
+                        course_ids = course.get("course_ids", []) if isinstance(course, dict) else []
+                        if (
+                            not isinstance(course, dict)
+                            or not isinstance(course.get("name"), str)
+                            or not course.get("name", "").strip()
+                            or not isinstance(course.get("credits"), (int, float))
+                            or isinstance(course.get("credits"), bool)
+                            or course.get("credits") < 0
+                            or not isinstance(course_ids, list)
+                            or not course_ids
+                            or not all(
+                                isinstance(course_id, str) and course_id.strip()
+                                for course_id in course_ids
+                            )
+                        ):
+                            return {}, file_path + " 的跨院選修課程需提供名稱、學分及課號"
+            specialization_requirements = record.get("specialization_requirements")
+            if specialization_requirements is not None:
+                if (
+                    not isinstance(specialization_requirements, dict)
+                    or not isinstance(
+                        specialization_requirements.get("first_domain_minimum_credits"),
+                        (int, float),
+                    )
+                    or isinstance(
+                        specialization_requirements.get("first_domain_minimum_credits"),
+                        bool,
+                    )
+                    or not isinstance(
+                        specialization_requirements.get("second_domain_minimum_credits"),
+                        (int, float),
+                    )
+                    or isinstance(
+                        specialization_requirements.get("second_domain_minimum_credits"),
+                        bool,
+                    )
+                ):
+                    return {}, file_path + " 的院級專長規定需提供第一及第二領域最低學分"
+            double_major_requirements = record.get("double_major_requirements")
+            if double_major_requirements is not None:
+                double_major_course_ids = (
+                    double_major_requirements.get("required_course_ids", [])
+                    if isinstance(double_major_requirements, dict)
+                    else []
+                )
+                if (
+                    not isinstance(double_major_requirements, dict)
+                    or not isinstance(double_major_course_ids, list)
+                    or not all(
+                        isinstance(course_id, str) and course_id.strip()
+                        for course_id in double_major_course_ids
+                    )
+                    or not isinstance(double_major_requirements.get("notes", []), list)
+                    or not all(
+                        isinstance(note, str)
+                        for note in double_major_requirements.get("notes", [])
+                    )
+                ):
+                    return {}, file_path + " 的院級雙主修規定格式錯誤"
+            if not isinstance(record.get("notes", []), list) or not all(
+                isinstance(note, str) for note in record.get("notes", [])
+            ):
+                return {}, file_path + " 的院級課程 notes 應為字串陣列"
+            if not valid_sources(record.get("sources", [])):
+                return {}, file_path + " 的每筆院級課程資料都要提供有效的 sources"
+        graduate_curricula = data.get("graduate_curricula", [])
+        if not isinstance(graduate_curricula, list):
+            return {}, file_path + " 的 graduate_curricula 應為 JSON 陣列"
+        for index, record in enumerate(graduate_curricula):
+            if not isinstance(record, dict):
+                return {}, file_path + " 的第 " + str(index + 1) + " 筆研究所課程資料應為 JSON 物件"
+            if (
+                not isinstance(record.get("department"), str)
+                or not record.get("department", "").strip()
+                or not isinstance(record.get("program"), str)
+                or not record.get("program", "").strip()
+                or not isinstance(record.get("admission_year"), int)
+                or isinstance(record.get("admission_year"), bool)
+            ):
+                return {}, file_path + " 的研究所課程資料需提供系所、學程及適用入學年度"
+            for field in ["required_credits", "elective_credits", "minimum_course_credits"]:
+                credits = record.get(field)
+                if (
+                    not isinstance(credits, (int, float))
+                    or isinstance(credits, bool)
+                    or credits < 0
+                ):
+                    return {}, file_path + " 的研究所課程資料 " + field + " 應為非負數字"
+            required_courses = record.get("required_courses", [])
+            if not isinstance(required_courses, list):
+                return {}, file_path + " 的研究所 required_courses 應為 JSON 陣列"
+            for course in required_courses:
+                course_ids = course.get("course_ids", []) if isinstance(course, dict) else []
+                if (
+                    not isinstance(course, dict)
+                    or not isinstance(course.get("name"), str)
+                    or not course.get("name", "").strip()
+                    or not isinstance(course.get("credits"), (int, float))
+                    or isinstance(course.get("credits"), bool)
+                    or course.get("credits") < 0
+                    or not isinstance(course_ids, list)
+                    or not all(
+                        isinstance(course_id, str) and course_id.strip()
+                        for course_id in course_ids
+                    )
+                ):
+                    return {}, file_path + " 的研究所必修課程需提供名稱及有效學分"
+            elective_requirements = record.get("elective_requirements", [])
+            if not isinstance(elective_requirements, list):
+                return {}, file_path + " 的研究所 elective_requirements 應為 JSON 陣列"
+            for category in elective_requirements:
+                category_courses = category.get("courses", []) if isinstance(category, dict) else []
+                choice_groups = (
+                    category.get("course_choice_groups", [])
+                    if isinstance(category, dict)
+                    else []
+                )
+                minimum_credits = (
+                    category.get("minimum_credits")
+                    if isinstance(category, dict)
+                    else None
+                )
+                if (
+                    not isinstance(category, dict)
+                    or not isinstance(category.get("category"), str)
+                    or not category.get("category", "").strip()
+                    or not isinstance(minimum_credits, (int, float))
+                    or isinstance(minimum_credits, bool)
+                    or minimum_credits < 0
+                    or not isinstance(category_courses, list)
+                    or not isinstance(choice_groups, list)
+                ):
+                    return {}, file_path + " 的研究所選修類別需提供類別名稱、最低學分及課程清單"
+                for course in category_courses:
+                    course_ids = course.get("course_ids", []) if isinstance(course, dict) else []
+                    course_credits = course.get("credits") if isinstance(course, dict) else None
+                    if (
+                        not isinstance(course, dict)
+                        or not isinstance(course.get("name"), str)
+                        or not course.get("name", "").strip()
+                        or (
+                            course_credits is not None
+                            and (
+                                not isinstance(course_credits, (int, float))
+                                or isinstance(course_credits, bool)
+                                or course_credits < 0
+                            )
+                        )
+                        or not isinstance(course_ids, list)
+                        or not all(
+                            isinstance(course_id, str) and course_id.strip()
+                            for course_id in course_ids
+                        )
+                    ):
+                        return {}, file_path + " 的研究所選修課程需提供名稱及有效學分"
+                for group in choice_groups:
+                    options = group.get("course_names", []) if isinstance(group, dict) else []
+                    minimum_courses = group.get("minimum_courses") if isinstance(group, dict) else None
+                    credits_per_course = (
+                        group.get("credits_per_course")
+                        if isinstance(group, dict)
+                        else None
+                    )
+                    if (
+                        not isinstance(group, dict)
+                        or not isinstance(group.get("name"), str)
+                        or not group.get("name", "").strip()
+                        or not isinstance(minimum_courses, int)
+                        or isinstance(minimum_courses, bool)
+                        or minimum_courses < 1
+                        or not isinstance(options, list)
+                        or minimum_courses > len(options)
+                        or not all(isinstance(name, str) and name.strip() for name in options)
+                        or not isinstance(credits_per_course, (int, float))
+                        or isinstance(credits_per_course, bool)
+                        or credits_per_course < 0
+                    ):
+                        return {}, file_path + " 的研究所選修課程擇一群組格式錯誤"
+            if not isinstance(record.get("notes", []), list) or not all(
+                isinstance(note, str) for note in record.get("notes", [])
+            ):
+                return {}, file_path + " 的研究所課程 notes 應為字串陣列"
+            if not valid_sources(record.get("sources", [])):
+                return {}, file_path + " 的每筆研究所課程資料都要提供有效的 sources"
+        minor_curricula = data.get("minor_curricula", [])
+        if not isinstance(minor_curricula, list):
+            return {}, file_path + " 的 minor_curricula 應為 JSON 陣列"
+        for index, record in enumerate(minor_curricula):
+            if not isinstance(record, dict):
+                return {}, file_path + " 的第 " + str(index + 1) + " 筆輔系課程資料應為 JSON 物件"
+            for field in ["required_courses", "elective_courses"]:
+                courses = record.get(field, [])
+                if not isinstance(courses, list):
+                    return {}, file_path + " 的輔系課程欄位 " + field + " 應為 JSON 陣列"
+                for course in courses:
+                    if (
+                        not isinstance(course, dict)
+                        or not isinstance(course.get("course_id"), str)
+                        or not course.get("course_id", "").strip()
+                        or not isinstance(course.get("name"), str)
+                        or not course.get("name", "").strip()
+                        or not isinstance(course.get("credits"), (int, float))
+                        or isinstance(course.get("credits"), bool)
+                    ):
+                        return {}, file_path + " 的輔系課程需提供課號、課名和數字學分"
+            listed_courses = record.get("listed_courses", [])
+            if not isinstance(listed_courses, list):
+                return {}, file_path + " 的輔系課程欄位 listed_courses 應為 JSON 陣列"
+            for course in listed_courses:
+                course_ids = course.get("course_ids", []) if isinstance(course, dict) else []
+                if (
+                    not isinstance(course, dict)
+                    or not isinstance(course_ids, list)
+                    or not course_ids
+                    or not all(
+                        isinstance(course_id, str) and course_id.strip()
+                        for course_id in course_ids
+                    )
+                    or not isinstance(course.get("name"), str)
+                    or not course.get("name", "").strip()
+                    or not isinstance(course.get("credits"), (int, float))
+                    or isinstance(course.get("credits"), bool)
+                ):
+                    return {}, file_path + " 的表列輔系課程需提供課號、課名和數字學分"
+            requirement_groups = record.get("additional_requirement_groups", [])
+            if not isinstance(requirement_groups, list):
+                return {}, file_path + " 的 additional_requirement_groups 應為 JSON 陣列"
+            for group in requirement_groups:
+                group_courses = group.get("courses", []) if isinstance(group, dict) else []
+                minimum_courses = group.get("minimum_courses") if isinstance(group, dict) else None
+                if (
+                    not isinstance(group, dict)
+                    or not isinstance(group.get("name"), str)
+                    or not group.get("name", "").strip()
+                    or not isinstance(minimum_courses, int)
+                    or isinstance(minimum_courses, bool)
+                    or minimum_courses < 1
+                    or not isinstance(group_courses, list)
+                    or minimum_courses > len(group_courses)
+                ):
+                    return {}, file_path + " 的輔系附加修課群組需提供名稱、最低門數及課程陣列"
+                for course in group_courses:
+                    if (
+                        not isinstance(course, dict)
+                        or not isinstance(course.get("course_id"), str)
+                        or not course.get("course_id", "").strip()
+                        or not isinstance(course.get("name"), str)
+                        or not course.get("name", "").strip()
+                        or not isinstance(course.get("credits"), (int, float))
+                        or isinstance(course.get("credits"), bool)
+                    ):
+                        return {}, file_path + " 的輔系附加修課群組課程需提供課號、課名和數字學分"
+            group_requirements = record.get("alternative_group_requirements", [])
+            if not isinstance(group_requirements, list):
+                return {}, file_path + " 的 alternative_group_requirements 應為 JSON 陣列"
+            for group_requirement in group_requirements:
+                alternative_groups = (
+                    group_requirement.get("groups", [])
+                    if isinstance(group_requirement, dict)
+                    else []
+                )
+                minimum_groups = (
+                    group_requirement.get("minimum_groups_to_satisfy")
+                    if isinstance(group_requirement, dict)
+                    else None
+                )
+                if (
+                    not isinstance(group_requirement, dict)
+                    or not isinstance(group_requirement.get("name"), str)
+                    or not group_requirement.get("name", "").strip()
+                    or not isinstance(minimum_groups, int)
+                    or isinstance(minimum_groups, bool)
+                    or minimum_groups < 1
+                    or not isinstance(alternative_groups, list)
+                    or minimum_groups > len(alternative_groups)
+                ):
+                    return {}, file_path + " 的輔系組別擇一條件需提供名稱、有效的最低組數及組別陣列"
+                for group in alternative_groups:
+                    group_courses = group.get("courses", []) if isinstance(group, dict) else []
+                    minimum_credits = group.get("minimum_credits") if isinstance(group, dict) else None
+                    if (
+                        not isinstance(group, dict)
+                        or not isinstance(group.get("name"), str)
+                        or not group.get("name", "").strip()
+                        or not isinstance(minimum_credits, (int, float))
+                        or isinstance(minimum_credits, bool)
+                        or minimum_credits <= 0
+                        or not isinstance(group_courses, list)
+                        or not group_courses
+                    ):
+                        return {}, file_path + " 的輔系組別需提供名稱、最低學分及課程陣列"
+                    available_credits = 0
+                    for course in group_courses:
+                        if (
+                            not isinstance(course, dict)
+                            or not isinstance(course.get("course_id"), str)
+                            or not course.get("course_id", "").strip()
+                            or not isinstance(course.get("name"), str)
+                            or not course.get("name", "").strip()
+                            or not isinstance(course.get("credits"), (int, float))
+                            or isinstance(course.get("credits"), bool)
+                        ):
+                            return {}, file_path + " 的輔系組別課程需提供課號、課名和數字學分"
+                        available_credits += course["credits"]
+                    if minimum_credits > available_credits:
+                        return {}, file_path + " 的輔系組別最低學分不可高於組內課程總學分"
+            external_credit_groups = record.get("external_credit_group_requirements", [])
+            if not isinstance(external_credit_groups, list):
+                return {}, file_path + " 的 external_credit_group_requirements 應為 JSON 陣列"
+            for group in external_credit_groups:
+                minimum_credits = group.get("minimum_credits") if isinstance(group, dict) else None
+                if (
+                    not isinstance(group, dict)
+                    or not isinstance(group.get("name"), str)
+                    or not group.get("name", "").strip()
+                    or not isinstance(minimum_credits, (int, float))
+                    or isinstance(minimum_credits, bool)
+                    or minimum_credits <= 0
+                    or not isinstance(group.get("reference"), str)
+                    or not group.get("reference", "").strip()
+                ):
+                    return {}, file_path + " 的外部輔系課群需提供名稱、最低學分及參照來源"
+            if not valid_sources(record.get("sources", [])):
+                return {}, file_path + " 的每筆輔系課程資料都要提供有效的 sources"
         for index, record in enumerate(data.get("department_curricula", [])):
             if not isinstance(record, dict):
                 return {}, file_path + " 的第 " + str(index + 1) + " 筆系級課程資料應為 JSON 物件"
@@ -107,7 +658,7 @@ def load_curriculum(file_path):
                 return {}, file_path + " 的 admission_year 應為整數"
             sources = record.get("sources", [])
             if not valid_sources(sources):
-                return {}, file_path + " 的每筆系級課程資料都要提供含名稱和網址的 sources"
+                return {}, file_path + " 的每筆系級課程資料都要提供有效的 sources"
         for index, category in enumerate(data.get("general_education_categories", [])):
             if not isinstance(category, dict):
                 return {}, file_path + " 的第 " + str(index + 1) + " 筆通識分類應為 JSON 物件"
@@ -130,13 +681,15 @@ def load_curriculum(file_path):
 
 
 def valid_sources(sources):
-    """確認人工核對資料附有可追溯的來源名稱與網址。"""
+    """確認資料來源有名稱，並附網址或標記為使用者提供。"""
     if not isinstance(sources, list) or not sources:
         return False
     for source in sources:
         if not isinstance(source, dict):
             return False
-        if not source.get("name") or not source.get("url"):
+        if not source.get("name"):
+            return False
+        if not source.get("url") and source.get("source_type") != "user_provided":
             return False
     return True
 

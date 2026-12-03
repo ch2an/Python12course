@@ -1,10 +1,449 @@
+import json
+import tempfile
 import unittest
+from pathlib import Path
 
 import app
 import scrape_demo
 
 
 class ScrapeDemoTests(unittest.TestCase):
+    def test_load_curriculum_accepts_separate_minor_course_maps(self):
+        curriculum = {
+            "department_curricula": [],
+            "general_education_categories": [],
+            "college_curricula": [{
+                "college": "工學院",
+                "program": "工學院學士班",
+                "admission_year": 114,
+                "minimum_graduation_credits": 128,
+                "credit_categories": [{
+                    "name": "共同必修",
+                    "minimum_credits": 25,
+                    "maximum_credits": 25,
+                }],
+                "common_requirements": [{
+                    "name": "通識",
+                    "credits": 14,
+                    "course_ids": ["CC0424"],
+                }],
+                "course_requirements": [{
+                    "term": "一年級上學期",
+                    "name": "微積分",
+                    "credits": 3,
+                    "course_ids": ["MA1003"],
+                }],
+                "specialization_areas": [{
+                    "name": "能源材料",
+                    "credits": 53,
+                    "appendix_url": "https://example.edu/area",
+                }],
+                "other_electives": {
+                    "minimum_credits": 8,
+                    "maximum_credits": 14,
+                },
+                "design_thinking": {
+                    "minimum_credits": 2,
+                    "course_ids": ["GS3064"],
+                },
+                "notes": ["114學年度入學適用"],
+                "sources": [{
+                    "name": "院級科目表",
+                    "url": "https://example.edu/college-curriculum",
+                }],
+            }],
+            "minor_curricula": [{
+                "program": "數學科學組輔系",
+                "required_courses": [{
+                    "course_id": "MA2007",
+                    "name": "線性代數 I",
+                    "credits": 3,
+                }],
+                "elective_courses": [],
+                "listed_courses": [{
+                    "course_ids": ["PH1029", "PH1030"],
+                    "name": "實驗物理與方法 I",
+                    "credits": 12,
+                }],
+                "additional_requirement_groups": [{
+                    "name": "指定設計課程",
+                    "minimum_courses": 1,
+                    "courses": [{
+                        "course_id": "CI3012",
+                        "name": "鋼筋混凝土設計",
+                        "credits": 3,
+                    }],
+                }],
+                "alternative_group_requirements": [{
+                    "name": "通訊組別擇一",
+                    "minimum_groups_to_satisfy": 1,
+                    "groups": [{
+                        "name": "資訊通訊組",
+                        "minimum_credits": 6,
+                        "courses": [
+                            {"course_id": "CO2012", "name": "資料結構", "credits": 3},
+                            {"course_id": "CO2014", "name": "演算法", "credits": 3},
+                        ],
+                    }, {
+                        "name": "電通訊組",
+                        "minimum_credits": 6,
+                        "courses": [
+                            {"course_id": "CO2003", "name": "電磁學 I", "credits": 3},
+                            {"course_id": "CO2004", "name": "電磁學 II", "credits": 3},
+                        ],
+                    }],
+                }],
+                "external_credit_group_requirements": [{
+                    "name": "科學能力課群",
+                    "minimum_credits": 4,
+                    "reference": "地科院學士班應修科目表附表一",
+                }],
+                "sources": [{
+                    "name": "官方輔系科目表",
+                    "url": "https://example.edu/minor",
+                }],
+            }],
+        }
+
+        with tempfile.TemporaryDirectory() as temporary_directory:
+            path = Path(temporary_directory) / "curriculum.json"
+            path.write_text(json.dumps(curriculum), encoding="utf-8")
+
+            loaded, error = app.load_curriculum(str(path))
+
+        self.assertEqual(error, "")
+        self.assertEqual(
+            loaded["minor_curricula"][0]["required_courses"][0]["course_id"],
+            "MA2007",
+        )
+        self.assertEqual(
+            loaded["minor_curricula"][0]["listed_courses"][0]["course_ids"],
+            ["PH1029", "PH1030"],
+        )
+        self.assertEqual(
+            loaded["minor_curricula"][0]["additional_requirement_groups"][0][
+                "minimum_courses"
+            ],
+            1,
+        )
+        self.assertEqual(
+            loaded["minor_curricula"][0]["alternative_group_requirements"][0][
+                "minimum_groups_to_satisfy"
+            ],
+            1,
+        )
+        self.assertEqual(
+            loaded["college_curricula"][0]["admission_year"],
+            114,
+        )
+        self.assertEqual(
+            loaded["minor_curricula"][0]["external_credit_group_requirements"][0][
+                "minimum_credits"
+            ],
+            4,
+        )
+
+    def test_load_curriculum_accepts_user_provided_college_rules(self):
+        curriculum = {
+            "department_curricula": [],
+            "general_education_categories": [],
+            "college_curricula": [{
+                "college": "理學院",
+                "program": "理學院學士班",
+                "admission_year": 114,
+                "minimum_graduation_credits": 128,
+                "credit_categories": [{
+                    "name": "班訂跨院選修",
+                    "minimum_credits": 6,
+                    "maximum_credits": None,
+                }],
+                "common_requirements": [],
+                "course_requirements": [],
+                "selection_requirements": [{
+                    "name": "自然科學基礎課程擇二",
+                    "choose_count": 2,
+                    "options": [
+                        {"name": "普通物理 A", "course_ids": ["PH1031", "PH1032"], "credits": 12},
+                        {"name": "普通化學 I／II", "course_ids": ["CM1009", "CM1010"], "credits": 12},
+                        {"name": "普通生物學", "course_ids": ["LS1013", "LS1014"], "credits": 12},
+                    ],
+                }, {
+                    "name": "院訂必選課程",
+                    "minimum_choices": 2,
+                    "minimum_credits": 6,
+                    "options": [
+                        {"name": "電路學 I", "course_ids": ["EE2002"], "credits": 3},
+                        {"name": "工程數學", "course_ids": ["EE1010"], "credits": 3},
+                        {"name": "離散數學", "course_ids": ["CE2003"], "credits": 3},
+                        {
+                            "name": "計算機概論 II 及實習 II",
+                            "course_ids": ["CE1002", "CE1004"],
+                            "course_count": 2,
+                            "credits": 4,
+                        },
+                    ],
+                }],
+                "cross_college_electives": {
+                    "minimum_credits": 6,
+                    "colleges": [{
+                        "name": "管理學院",
+                        "courses": [{
+                            "name": "企業概論",
+                            "course_ids": ["KM1021"],
+                            "credits": 3,
+                        }],
+                    }],
+                },
+                "specialization_requirements": {
+                    "first_domain_minimum_credits": 31,
+                    "second_domain_minimum_credits": 20,
+                },
+                "double_major_requirements": {
+                    "required_course_ids": ["MA1001", "MA1002"],
+                    "notes": ["最多修習兩個科學基礎進階領域。"],
+                },
+                "specialization_areas": [],
+                "notes": ["官方網址未附；依使用者提供文字登錄。"],
+                "sources": [{
+                    "name": "使用者提供之理學院學士班規章文字",
+                    "source_type": "user_provided",
+                }],
+            }],
+            "minor_curricula": [],
+        }
+
+        with tempfile.TemporaryDirectory() as temporary_directory:
+            path = Path(temporary_directory) / "curriculum.json"
+            path.write_text(json.dumps(curriculum), encoding="utf-8")
+
+            loaded, error = app.load_curriculum(str(path))
+
+        self.assertEqual(error, "")
+        self.assertEqual(loaded["college_curricula"][0]["admission_year"], 114)
+        self.assertEqual(
+            loaded["college_curricula"][0]["selection_requirements"][0]["choose_count"],
+            2,
+        )
+        self.assertEqual(
+            loaded["college_curricula"][0]["selection_requirements"][1][
+                "minimum_choices"
+            ],
+            2,
+        )
+
+    def test_load_curriculum_accepts_graduate_curriculum_without_course_ids(self):
+        curriculum = {
+            "department_curricula": [],
+            "general_education_categories": [],
+            "graduate_curricula": [{
+                "department": "會計研究所",
+                "program": "ERP碩士在職專班",
+                "admission_year": 109,
+                "required_credits": 18,
+                "elective_credits": 21,
+                "minimum_course_credits": 39,
+                "required_courses": [{
+                    "name": "財務會計",
+                    "credits": 3,
+                }],
+                "elective_requirements": [{
+                    "category": "會計相關課程",
+                    "minimum_credits": 9,
+                    "courses": [{
+                        "name": "未標示學分的選修課",
+                        "credits": None,
+                    }],
+                    "course_choice_groups": [{
+                        "name": "第二學期擇一",
+                        "minimum_courses": 1,
+                        "credits_per_course": 2,
+                        "course_names": ["管理經濟學", "金融衍生物"],
+                    }],
+                }],
+                "notes": ["課程視實際開課情形調整。"],
+                "sources": [{
+                    "name": "會計所ERP專班修業辦法(109學年入學適用_1141217更新).pdf",
+                    "source_type": "user_provided",
+                }],
+            }],
+            "minor_curricula": [],
+        }
+
+        with tempfile.TemporaryDirectory() as temporary_directory:
+            path = Path(temporary_directory) / "curriculum.json"
+            path.write_text(json.dumps(curriculum), encoding="utf-8")
+
+            loaded, error = app.load_curriculum(str(path))
+
+        self.assertEqual(error, "")
+        self.assertEqual(loaded["graduate_curricula"][0]["admission_year"], 109)
+        self.assertEqual(
+            loaded["graduate_curricula"][0]["elective_requirements"][0][
+                "course_choice_groups"
+            ][0]["minimum_courses"],
+            1,
+        )
+        self.assertIsNone(
+            loaded["graduate_curricula"][0]["elective_requirements"][0][
+                "courses"
+            ][0]["credits"]
+        )
+
+    def test_load_curriculum_rejects_invalid_minor_course_lists(self):
+        curriculum = {
+            "department_curricula": [],
+            "general_education_categories": [],
+            "minor_curricula": [{
+                "program": "數學科學組輔系",
+                "required_courses": [],
+                "elective_courses": [],
+                "listed_courses": "PH1027",
+                "sources": [{
+                    "name": "官方輔系科目表",
+                    "url": "https://example.edu/minor",
+                }],
+            }],
+        }
+
+        with tempfile.TemporaryDirectory() as temporary_directory:
+            path = Path(temporary_directory) / "curriculum.json"
+            path.write_text(json.dumps(curriculum), encoding="utf-8")
+
+            loaded, error = app.load_curriculum(str(path))
+
+        self.assertEqual(loaded, {})
+        self.assertIn("listed_courses", error)
+
+    def test_load_curriculum_rejects_invalid_college_credit_range(self):
+        curriculum = {
+            "department_curricula": [],
+            "general_education_categories": [],
+            "college_curricula": [{
+                "college": "工學院",
+                "program": "工學院學士班",
+                "admission_year": 114,
+                "minimum_graduation_credits": 128,
+                "credit_categories": [{
+                    "name": "院必修",
+                    "minimum_credits": 30,
+                    "maximum_credits": 25,
+                }],
+                "sources": [{
+                    "name": "院級科目表",
+                    "url": "https://example.edu/college-curriculum",
+                }],
+            }],
+            "minor_curricula": [],
+        }
+
+        with tempfile.TemporaryDirectory() as temporary_directory:
+            path = Path(temporary_directory) / "curriculum.json"
+            path.write_text(json.dumps(curriculum), encoding="utf-8")
+
+            loaded, error = app.load_curriculum(str(path))
+
+        self.assertEqual(loaded, {})
+        self.assertIn("最低、最高學分", error)
+
+    def test_load_curriculum_rejects_unsatisfied_minor_group_minimum(self):
+        curriculum = {
+            "department_curricula": [],
+            "general_education_categories": [],
+            "minor_curricula": [{
+                "program": "土木工程學系輔系",
+                "required_courses": [],
+                "elective_courses": [],
+                "listed_courses": [],
+                "additional_requirement_groups": [{
+                    "name": "指定設計課程",
+                    "minimum_courses": 2,
+                    "courses": [{
+                        "course_id": "CI3012",
+                        "name": "鋼筋混凝土設計",
+                        "credits": 3,
+                    }],
+                }],
+                "sources": [{
+                    "name": "官方輔系科目表",
+                    "url": "https://example.edu/minor",
+                }],
+            }],
+        }
+
+        with tempfile.TemporaryDirectory() as temporary_directory:
+            path = Path(temporary_directory) / "curriculum.json"
+            path.write_text(json.dumps(curriculum), encoding="utf-8")
+
+            loaded, error = app.load_curriculum(str(path))
+
+        self.assertEqual(loaded, {})
+        self.assertIn("最低門數", error)
+
+    def test_load_curriculum_rejects_unreachable_alternative_group_credits(self):
+        curriculum = {
+            "department_curricula": [],
+            "general_education_categories": [],
+            "minor_curricula": [{
+                "program": "通訊工程學系輔系",
+                "required_courses": [],
+                "elective_courses": [],
+                "alternative_group_requirements": [{
+                    "name": "通訊組別擇一",
+                    "minimum_groups_to_satisfy": 1,
+                    "groups": [{
+                        "name": "資訊通訊組",
+                        "minimum_credits": 7,
+                        "courses": [
+                            {"course_id": "CO2012", "name": "資料結構", "credits": 3},
+                            {"course_id": "CO2014", "name": "演算法", "credits": 3},
+                        ],
+                    }],
+                }],
+                "sources": [{
+                    "name": "官方輔系科目表",
+                    "url": "https://example.edu/minor",
+                }],
+            }],
+        }
+
+        with tempfile.TemporaryDirectory() as temporary_directory:
+            path = Path(temporary_directory) / "curriculum.json"
+            path.write_text(json.dumps(curriculum), encoding="utf-8")
+
+            loaded, error = app.load_curriculum(str(path))
+
+        self.assertEqual(loaded, {})
+        self.assertIn("最低學分", error)
+
+    def test_load_curriculum_rejects_invalid_external_credit_group(self):
+        curriculum = {
+            "department_curricula": [],
+            "general_education_categories": [],
+            "minor_curricula": [{
+                "program": "院學士班輔系",
+                "required_courses": [],
+                "elective_courses": [],
+                "external_credit_group_requirements": [{
+                    "name": "科學能力課群",
+                    "minimum_credits": 0,
+                    "reference": "地科院學士班應修科目表附表一",
+                }],
+                "sources": [{
+                    "name": "官方輔系科目表",
+                    "url": "https://example.edu/minor",
+                }],
+            }],
+        }
+
+        with tempfile.TemporaryDirectory() as temporary_directory:
+            path = Path(temporary_directory) / "curriculum.json"
+            path.write_text(json.dumps(curriculum), encoding="utf-8")
+
+            loaded, error = app.load_curriculum(str(path))
+
+        self.assertEqual(loaded, {})
+        self.assertIn("最低學分", error)
+
     def test_extracts_course_fields_and_original_periods(self):
         page = """
         <table>
