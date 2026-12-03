@@ -162,7 +162,7 @@ if filtered_reviews:
             if review.get("source") == "student":
                 st.badge("同學投稿・已審核", color="green")
             elif review.get("source") == "legacy_opt_summary":
-                st.badge("人工整理摘要", color="gray")
+                st.badge("AI 重點摘要", color="gray")
             st.write(review["summary"])
             tags = split_review_tags(review["tags"])
             if tags:
