@@ -3960,7 +3960,6 @@ def main():
         "pages/課程評價.py",
         title="課程評價",
         icon=":material/reviews:",
-        visibility="hidden",
     )
     selected_page = st.navigation(
         list(navigation_pages.values()),
