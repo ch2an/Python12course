@@ -213,7 +213,9 @@ API 金鑰以本機 `.streamlit/secrets.toml` 設定，不提交該檔案或任�
 
 ### `curriculum.json` 格式
 
-最外層是 JSON 物件，包含 `department_curricula` 和 `general_education_categories` 兩個陣列。每筆系級資料需提供 `department`、`grade`、`semester`、`required_course_ids`、`elective_course_ids` 和可追溯的 `sources`；課程識別碼必須能對應本學期開課資料。通識分類需提供官方類別名稱、對應的 `course_ids` 及來源。未有官方分類資料時維持空陣列，介面顯示「未分類」。
+院級資料的 `credit_categories` 以 `minimum_credits` 和 `maximum_credits` 記錄學分範圍；原表未訂上限時，`maximum_credits` 使用 `null`。擇修群組用 `selection_requirements` 的 `choose_count`（指定選擇數）或 `minimum_choices`（最低選擇數）及 `options` 表達。最外層可選 `graduate_curricula` 獨立保存研究所學程的入學年度、必選修學分及類別規定；若原表未提供課號，不推測課號；選修課未標明學分時以 `null` 保留。來源可提供官方網址，或以 `source_type: "user_provided"` 標明使用者提供的規章文字。
+
+最外層是 JSON 物件，包含 `department_curricula`、`general_education_categories`，以及可選的 `college_curricula` 和 `minor_curricula` 陣列。`college_curricula` 保存院級或學程整體規章，依 `admission_year` 區分入學年度，與按學期提供給課表規劃使用的 `department_curricula` 分開，不會自動套用到其他年度。院級資料記錄最低畢業學分、學分類別範圍、共同要求、課程需求、專長領域及來源。每筆系級資料需提供 `department`、`grade`、`semester`、`required_course_ids`、`elective_course_ids` 和可追溯的 `sources`；課程識別碼必須能對應本學期開課資料。通識分類需提供官方類別名稱、對應的 `course_ids` 及來源。未有官方分類資料時維持空陣列，介面顯示「未分類」。輔系資料獨立記錄課程清單、學分規定及來源，不會自動作為系級推薦條件；原表未區分必修與選修時，使用 `listed_courses` 保留表列課號、課名與學分，不推測分類。已區分必修與選修的表格使用 `required_courses` 和 `elective_courses`；最低必修、選修學分分別記在 `minimum_credits_from_required_courses`、`minimum_credits_from_elective_courses`，抵免後最低應修學分記在 `minimum_credits_after_waivers`。若原表另有「從指定清單至少選修 N 門」規定，使用 `additional_requirement_groups` 記錄最低門數及可選課程；固定指定科目也可用只含該科目的群組表示。若須從多個選項組中擇一，使用 `alternative_group_requirements` 記錄每項條件的 `minimum_groups_to_satisfy`、候選 `groups`，以及各組最低 `minimum_credits` 與課程清單。若課群的實際課目另列於附表且尚未取得，使用 `external_credit_group_requirements` 記錄群組名稱、最低學分及附表參照，不虛構課號或選課清單。相同課程可同時列在 `listed_courses` 與附加條件群組中，表示它兼具表列課程和指定條件資格，不應因此重複計算表列學分。
 
 ```json
 {
@@ -242,6 +244,42 @@ API 金鑰以本機 `.streamlit/secrets.toml` 設定，不提交該檔案或任�
           "name": "官方通識分類頁",
           "url": "https://example.edu/general-education",
           "checked_at": "2026-11-26"
+        }
+      ]
+    }
+  ],
+  "minor_curricula": [
+    {
+      "college": "理學院",
+      "department": "數學系",
+      "program": "數學科學組輔系",
+      "admission_year": 115,
+      "minimum_credits_after_waivers": 23,
+      "total_listed_credits": 53,
+      "required_courses": [
+        {"course_id": "MA2007", "name": "線性代數 I", "credits": 3}
+      ],
+      "elective_courses": [
+        {"course_id": "MA2025", "name": "代數 I", "credits": 3}
+      ],
+      "listed_courses": [
+        {"course_ids": ["PH1029", "PH1030"], "name": "實驗物理與方法 I", "credits": 12}
+      ],
+      "additional_requirement_groups": [
+        {
+          "name": "指定設計課程",
+          "minimum_courses": 1,
+          "courses": [
+            {"course_id": "CI3012", "name": "鋼筋混凝土設計", "credits": 3}
+          ]
+        }
+      ],
+      "notes": ["科目名稱相同者以在數學系修習為限。"],
+      "sources": [
+        {
+          "name": "官方輔系科目表",
+          "url": "https://example.edu/minor",
+          "checked_at": "2026-12-03"
         }
       ]
     }
