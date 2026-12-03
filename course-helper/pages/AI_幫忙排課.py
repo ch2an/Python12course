@@ -1141,6 +1141,22 @@ draft_is_ready = (
     or st.session_state.get("planner_plan_confirmed", False)
     or bool(st.session_state.get("planner_credit_shortfall_options"))
 )
+if draft_is_ready and st.button(
+    "重新規劃課表",
+    key="planner_restart",
+    help="重新回答規劃問題；已加入週課表的課程不會被移除。",
+):
+    st.session_state["chat_history"] = []
+    st.session_state["planner_guided_profile"] = dict(planning_profile)
+    st.session_state["planner_draft_rows"] = []
+    st.session_state["planner_ai_courses"] = []
+    st.session_state["planner_ai_required_course_ids"] = []
+    st.session_state["planner_draft_created"] = False
+    st.session_state["planner_plan_confirmed"] = False
+    st.session_state["planner_credit_shortfall_options"] = []
+    st.session_state["planner_candidate_pool_diagnostic"] = None
+    st.rerun()
+
 question = st.chat_input(
     "回答上方目前的一個問題",
     key="planner_guided_chat_input",

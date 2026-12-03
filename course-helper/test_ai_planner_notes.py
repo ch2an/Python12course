@@ -271,6 +271,56 @@ class AIPlannerNotesTests(unittest.TestCase):
             )
         )
 
+    def test_ai_planner_can_restart_after_creating_a_draft(self):
+        app_test = AppTest.from_file(
+            str(self.project / "pages" / "AI_幫忙排課.py")
+        ).run(timeout=60)
+        self.assertFalse(app_test.exception, [str(error) for error in app_test.exception])
+        self.assertFalse(
+            any(button.label == "重新規劃課表" for button in app_test.button)
+        )
+
+        app_test.session_state["planner_draft_created"] = True
+        app_test.session_state["planner_ai_courses"] = []
+        app_test.session_state["planner_ai_required_course_ids"] = []
+        app_test.session_state["planner_draft_rows"] = []
+        app_test.session_state["planner_credit_shortfall_options"] = []
+        app_test.session_state["planner_plan_confirmed"] = False
+        app_test.session_state["schedule_events"] = [{
+            "id": "existing-event",
+            "title": "既有行程",
+            "semester": "1151",
+            "day": "一",
+            "start": "08:00",
+            "end": "09:00",
+            "teacher": "",
+            "todo": "",
+        }]
+        app_test.run(timeout=60)
+        self.assertFalse(app_test.exception, [str(error) for error in app_test.exception])
+        self.assertTrue(
+            any(button.label == "重新規劃課表" for button in app_test.button)
+        )
+
+        next(
+            button
+            for button in app_test.button
+            if button.label == "重新規劃課表"
+        ).click()
+        app_test.run(timeout=60)
+
+        self.assertFalse(app_test.exception, [str(error) for error in app_test.exception])
+        self.assertFalse(app_test.session_state["planner_draft_created"])
+        self.assertFalse(app_test.session_state["planner_plan_confirmed"])
+        self.assertEqual(app_test.session_state["planner_draft_rows"], [])
+        self.assertEqual(
+            app_test.session_state["schedule_events"][0]["id"],
+            "existing-event",
+        )
+        self.assertFalse(
+            any(button.label == "重新規劃課表" for button in app_test.button)
+        )
+
     def test_ai_planner_reports_candidate_pool_shortfall_before_api_call(self):
         profile = {
             "department": "電機工程學系",
