@@ -2010,8 +2010,8 @@ def generate_schedule_draft(
             ), selected_required_ids
 
         return offering_ids, "", selected_required_ids
-    except (APIError, HttpTransportError):
-        return [], "AI 課表規劃未產生：Gemini API 呼叫失敗，請確認 API 金鑰與網路連線後重試。", []
+    except (APIError, HttpTransportError) as exc:
+        return [], f"AI 課表規劃未產生：Gemini API 呼叫失敗，({exc})請確認 API 金鑰與網路連線後重試。", []
 
 
 def next_guided_planning_question(profile):

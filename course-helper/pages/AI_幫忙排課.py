@@ -1080,7 +1080,14 @@ st.caption(
     "AI 每次只會確認一件事。回答完必要條件後，會自動產生課表草案；"
     "你可以新增、替換或移除班別，再確認是否加入週課表。"
 )
-
+if st.button("🔄 重新排課", key="reset_ai_planner"):
+    st.session_state["chat_history"] = []
+    st.session_state["planner_guided_profile"] = dict(planning_profile)
+    st.session_state["planner_draft_rows"] = []
+    st.session_state["planner_ai_courses"] = []
+    st.session_state["planner_ai_required_course_ids"] = []
+    st.session_state["planner_draft_created"] = False
+    st.rerun()
 planning_context_error = ""
 if not department:
     planning_context_error = "請先選擇系所或學位學程。"
